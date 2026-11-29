@@ -1800,14 +1800,84 @@ body header.aral-header-shell .aral-static-nav a:is(:hover, [aria-current="page"
     grid-row: 2;
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 450px) {
   .aral-static-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.aral-knowledge-intro {
+  margin-bottom: var(--aral-section-gap);
+}
+
+.aral-knowledge-guides {
+  margin-block: 24px;
+  padding-inline-start: 26px;
+  max-width: 70ch;
+}
+
+.aral-knowledge-guides li {
+  border-top: 1px solid var(--aral-line);
+  padding: 12px 0 12px 6px;
+}
+
+.aral-knowledge-guides a {
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.aral-knowledge-guides p {
+  margin: 6px 0 0;
+  color: var(--aral-muted);
+}
+
+.aral-knowledge-actions {
+  display: flex;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+body main .aral-knowledge-actions .aral-article-action {
+  color: var(--aral-white);
+}
+
+body .aral-article-page article h2 {
+  font-size: clamp(20px, 2.4vw, 28px);
+  margin-block: 28px 10px;
+}
+
+#contacts-stores .aral-consultation {
+  margin-bottom: 24px;
+  max-width: 70ch;
+}
+
+#contacts-stores .aral-consultation h3 {
+  margin-top: 22px;
+}
+
+#contacts-stores .aral-consultation input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-block: 6px 10px;
+  padding-inline: 12px;
+  border: 1px solid var(--aral-border);
+  border-radius: var(--aral-control-radius);
+  font-size: 16px;
+}
+
+#contacts-stores .aral-consultation .aral-knowledge-actions a {
+  color: var(--aral-navy);
+}
+
+#contacts-stores[data-consultation] :is(.cc-retail-head, .cc-filters),
+#contacts-stores[data-consultation]:not([data-has-city]) .cc-directory {
+  display: none;
 }
 
 body main :is(.aral-action-outline, .aral-inline-nav a, .oil-form-actions a,

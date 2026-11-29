@@ -36,7 +36,7 @@
         <div class="af-links">
           <a href="${root(brand + '#company')}">О бренде</a>
           <a href="${root('pages/advantages-employer-feedback-r12-preview.html')}">Преимущества ARAL</a>
-          <a href="${root(brand + '#interesting')}">Интересное</a>
+          <a data-knowledge-link href="${root(brand + '#interesting')}">База знаний</a>
         </div>
       </nav>
     </div>

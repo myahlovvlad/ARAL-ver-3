@@ -96,6 +96,45 @@ async function run() {
       assert.ok(await pickerLink.isVisible());
       assert.match(await pickerLink.getAttribute('href'), /#oil-selector$/);
       assert.equal(await page.locator('.aral-static-nav [data-aral-nav="price"]').count(), 0);
+      const knowledgeLink = page.locator('.aral-static-nav [data-aral-nav="knowledge"]');
+      assert.equal(await knowledgeLink.innerText(), 'База знаний');
+      const knowledgeHref = await knowledgeLink.getAttribute('href');
+      await knowledgeLink.click();
+      const guides = page.locator('.aral-knowledge-guides a');
+      assert.equal(await guides.count(), 4);
+      const guideUrls = await guides.evaluateAll(links => links.map(link => link.href));
+      for (const guideUrl of guideUrls) {
+        await page.goto(guideUrl);
+        assert.equal(await page.getByRole('link', { name: 'Подобрать масло', exact: true }).count(), 1);
+        assert.equal(await page.getByRole('link', { name: 'Получить консультацию', exact: true }).count(), 1);
+      }
+      await page.getByRole('link', { name: 'Получить консультацию', exact: true }).click();
+      await page.waitForURL(/consultation=1#contacts-stores$/);
+      const adviser = page.locator('#aral-company-adviser');
+      assert.ok(await adviser.isVisible());
+      const consultationCity = page.getByLabel('Город для консультации');
+      await consultationCity.fill('Москва');
+      await page.getByRole('button', { name: 'Найти консультанта' }).click();
+      assert.ok(await page.locator('.cc-result').count() > 1);
+      assert.match(await page.locator('.cc-result').first().innerText(), /\d:\d|График/);
+      assert.equal(await page.locator('#cc-detail').isVisible(), false);
+      await consultationCity.fill('  НОГИНСК  ');
+      await page.getByRole('button', { name: 'Найти консультанта' }).click();
+      assert.equal(await page.locator('.cc-result').count(), 1);
+      await page.locator('.cc-result').first().click();
+      assert.ok(await page.locator('#cc-detail a[href^="tel:"]').first().isVisible());
+      assert.equal(await page.locator('#cc-detail a[href*="wa.me"]').count(), 0);
+      await consultationCity.fill('Незнакомый город');
+      await page.getByRole('button', { name: 'Найти консультанта' }).click();
+      assert.ok(await adviser.isVisible());
+      await page.getByLabel('Автомобиль и двигатель').fill('Марка, 2020, двигатель 1.6');
+      const adviserDraft = new URL(await adviser.getByRole('link', { name: 'Написать в WhatsApp' }).getAttribute('href'));
+      assert.match(adviserDraft.searchParams.get('text'), /двигатель 1\.6/);
+      await visit(section('partners'), '#part-top');
+      const businessKnowledge = new URL(await knowledgeLink.getAttribute('href'));
+      assert.equal(businessKnowledge.searchParams.get('audience'), 'business');
+      assert.equal(businessKnowledge.hash, new URL(knowledgeHref).hash);
+      await visit('', '#home-page');
       const storeAction = page.locator('.aral-home-actions .aral-action-outline');
       assert.equal(await storeAction.evaluate(a => getComputedStyle(a).borderTopColor), 'rgb(10, 50, 102)');
       assert.equal(await chooseOil.evaluate(a => getComputedStyle(a).backgroundColor), 'rgb(10, 50, 102)');
@@ -173,7 +212,7 @@ async function run() {
       await oilInput.fill('13932');
       assert.match(await page.getByLabel('Текст запроса').inputValue(), /Масло или артикул: 13932/);
       await visit('index.html#interesting', '#view-interesting.is-active');
-      assert.equal(await page.locator('#view-interesting h1').innerText(), 'Интересное');
+      assert.equal(await page.locator('#view-interesting h1').innerText(), 'База знаний');
       const articleLinks = await page.locator('#view-interesting .story-body h2 a').evaluateAll(links =>
         links.map(link => [link.href, link.textContent.trim()]));
       assert.equal(new Set(articleLinks.map(([href]) => href)).size, 6);

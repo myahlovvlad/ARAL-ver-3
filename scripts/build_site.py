@@ -13,6 +13,7 @@ HERO_DIR = "design/hero/prototypes/hero-4s-k-views"
 HOME = f"{HERO_DIR}/ARAL_home_employer_feedback_r12_preview.html"
 COMPANY = "index-employer-feedback-r12-preview.html"
 ARTICLES = ("5w30-5w40", "turbo", "hybrid", "fuel-consumption", "supertronic-0w20", "motorsport")
+GUIDES = ("find-engine-oil-requirements", "read-viscosity-and-approvals", "choose-between-oils", "buy-aral-and-check-documents")
 SECTIONS = {
     "products-r15": "products",
     "drivers-08": "drivers",
@@ -108,6 +109,7 @@ def build(output):
     sources = [
         HOME, COMPANY, "catalog.json",
         *(f"articles/{slug}.html" for slug in ARTICLES),
+        *(f"articles/{slug}.html" for slug in GUIDES),
         *(section_page(section) for section in SECTIONS.values()),
         *(f"assets/{asset}" for asset in ASSETS),
         *(f"{HERO_DIR}/{asset}" for asset in HERO_ASSETS),

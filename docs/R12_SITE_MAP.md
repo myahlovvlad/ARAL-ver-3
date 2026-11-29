@@ -10,8 +10,9 @@
 | Подбор масла | `index.html#oil-selector` |
 | Оптовым клиентам | `pages/partners-employer-feedback-r12-preview.html` |
 | Преимущества ARAL | `pages/advantages-employer-feedback-r12-preview.html` |
-| Интересное | `index-employer-feedback-r12-preview.html#interesting` |
+| База знаний | `index-employer-feedback-r12-preview.html#interesting` |
 | Статьи | `articles/*.html` |
+| Консультация по городу | `pages/contacts-employer-feedback-r12-preview.html?consultation=1#contacts-stores` |
 | Где купить | `pages/contacts-employer-feedback-r12-preview.html#contacts-stores` |
 | Документы | `pages/contacts-employer-feedback-r12-preview.html#contacts-documents` |
 

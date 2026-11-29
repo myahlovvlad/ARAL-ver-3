@@ -11,6 +11,7 @@
   partners:to('pages/partners-employer-feedback-r12-preview.html'),
   advantages:to('pages/advantages-employer-feedback-r12-preview.html'),
   interesting:to('index-employer-feedback-r12-preview.html#interesting'),
+  knowledge:to('index-employer-feedback-r12-preview.html#interesting'),
   contacts:to('pages/contacts-employer-feedback-r12-preview.html#contacts-stores'),
   selector:to('index.html#oil-selector'),
   documents:to('pages/contacts-employer-feedback-r12-preview.html#contacts-documents'),
@@ -90,6 +91,7 @@
   ['Где купить',routes.contacts,'contacts'],
   ['Запросить прайс',routes.price,'price'],
   ['Документы',routes.documents,'documents'],
+  ['База знаний',routes.knowledge,'knowledge'],
   ['Отдел продаж',routes.sales,'sales']
  ];
  const businessContext=()=>{
@@ -148,12 +150,13 @@
    nav.setAttribute('aria-label','Основные разделы ARAL');
    header.querySelectorAll('.home-menu-toggle,.nav-toggle,.mobile-toggle').forEach(button=>button.remove());
    nav.className='aral-static-nav';
-   const keys=business?['products','price','documents','sales']:['products','selector','contacts','documents'];
+   const keys=business?['products','price','documents','sales','knowledge']:['products','selector','contacts','documents','knowledge'];
    nav.innerHTML=menu.filter(item=>keys.includes(item[2])).map(([name,address,key])=>{
     const url=new URL(address);
     if(business)url.searchParams.set('audience','business');
     if(key==='products')url.searchParams.set('vehicle',business?'Truck':'PKW');
-    return '<a class="aral-nav-link" data-aral-nav="'+key+'" href="'+url.href+'"'+(current===key?' aria-current="page"':'')+'>'+name+'</a>';
+    const active=current===key || (key==='knowledge'&&current==='interesting');
+    return '<a class="aral-nav-link" data-aral-nav="'+key+'" href="'+url.href+'"'+(active?' aria-current="page"':'')+'>'+name+'</a>';
    }).join('');
    const links=[...nav.querySelectorAll('a')];
    links.forEach(a=>{
@@ -281,6 +284,13 @@
  }
  function install(){
   document.body.dataset.aralAudience=businessContext()?'business':'retail';
+  if(document.body.dataset.aralAudience==='business'){
+   document.querySelectorAll('a[data-knowledge-link]').forEach(link=>{
+    const url=new URL(link.href);
+    url.searchParams.set('audience','business');
+    link.href=url.href;
+   });
+  }
   rewriteInternalLinks();
   installHeader();
   installHeaderActions();

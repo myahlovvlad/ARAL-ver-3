@@ -636,6 +636,28 @@
 <main><section id="contacts-top" class="contacts-hero"><div class="container contacts-hero-layout"><div><h1>Где купить</h1></div><nav class="contacts-quick" aria-label="Как купить"><a href="#contacts-stores">Магазины</a><a data-audience-only="business" href="#contacts-wholesale">Оптовые поставки</a><a href="#contacts-service">Замена масла</a></nav></div></section>
 <section class="section cc-retail cc-anchor" id="contacts-stores"><div class="container">
 <div class="cc-retail-head"><div class="cc-section-intro" style="margin-bottom:0"><h2>Найти магазин ARAL</h2><p class="aral-order-context" data-order-context hidden></p><p>Наличие нужной фасовки уточняйте в магазине.</p><div class="cc-retail-channels"><a class="aral-action-outline" href="https://www.ozon.ru/seller/avtovsyachina/brand/aral-84979894/" target="_blank" rel="noopener noreferrer">Ассортимент ARAL на Ozon <span class="sr-only">(новая вкладка)</span></a></div></div></div>
+<section id="aral-consultation" class="aral-consultation" aria-labelledby="aral-consultation-title" hidden>
+ <h2 id="aral-consultation-title">Консультация по подбору масла</h2>
+ <p>Выберите магазин в вашем городе. Если подходящей точки нет, обратитесь к консультанту компании.</p>
+ <form id="aral-consultation-city">
+  <label for="aral-consultation-city-input">Город для консультации</label>
+  <input id="aral-consultation-city-input" list="aral-consultation-cities" maxlength="80" autocomplete="address-level2" placeholder="Например, Ногинск">
+  <datalist id="aral-consultation-cities"></datalist>
+  <button class="cc-btn" type="submit">Найти консультанта</button>
+ </form>
+ <p id="aral-consultation-status" role="status"></p>
+ <label for="aral-consultation-vehicle">Автомобиль и двигатель</label>
+ <input id="aral-consultation-vehicle" maxlength="180" placeholder="Марка, модель, год и код двигателя" aria-describedby="aral-consultation-help">
+ <p id="aral-consultation-help">Поле необязательное. Подготовьте требования из руководства или фото нужной страницы. VIN можно сообщить консультанту напрямую.</p>
+ <section id="aral-company-adviser">
+  <h3>Консультант компании</h3>
+  <div class="aral-knowledge-actions">
+   <a class="aral-action-outline" data-adviser-call>Позвонить</a>
+   <a class="aral-action-outline" data-adviser-write target="_blank" rel="noopener noreferrer">Написать в WhatsApp</a>
+  </div>
+ </section>
+</section>
+
 <div class="cc-directory" id="contacts-directory" aria-label="Адресный справочник магазинов">
   <div class="cc-filters">
    <div class="cc-filter-line"><label class="cc-search-wrap"><span class="aral-store-search-label">Город, магазин или улица</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="cc-search" type="search" id="cc-search" autocomplete="off" /></label><label><span class="sr-only">Фильтр по городу</span><select class="cc-city-select" id="cc-city"><option value="all">Все города</option></select></label></div>
@@ -694,6 +716,18 @@
  const items=byId('cc-results-items'),detail=byId('cc-detail'),citySelect=byId('cc-city'),search=byId('cc-search'),resultMeta=byId('cc-results-meta');
  const directory=detail.parentElement;
  const clean=s=>String(s||'').toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+ const consultation=new URLSearchParams(location.search).get('consultation')==='1';
+ const stores=root.closest('#contacts-stores');
+ const vehicle=document.getElementById('aral-consultation-vehicle');
+ function consultationMessage(){
+   const model=vehicle.value.trim();
+   return 'Здравствуйте! Помогите подобрать моторное масло ARAL.'+(model?'\nАвтомобиль и двигатель: '+model:'');
+ }
+ function messengerLink(number){
+   const url=new URL('https://wa.me/'+number);
+   url.searchParams.set('text',consultationMessage());
+   return url.href;
+ }
  function base(){return points.filter(p=>region==='all'||p.region===region)}
  function visible(){return base().filter(p=>(city==='all'||city===p.city)&&clean(p.search).includes(clean(query)))}
  function appendText(el,cls,txt){let x=document.createElement(el);if(cls)x.className=cls;x.textContent=txt;return x}
@@ -730,17 +764,19 @@
    if(!narrow.matches)detail.appendChild(line('Адрес',p.address));
    const phones=appendText('div','', '');
    p.phone.forEach(number=>phones.appendChild(telPart(number)));
-   if(phones.childNodes.length)detail.appendChild(line('Телефон',phones));
+   if(phones.childNodes.length)detail.appendChild(line(consultation?'Позвонить':'Телефон',phones));
    if(p.hours&&p.hours!=='Не указан'&&p.hours!=='Не указано')detail.appendChild(line('График работы',p.hours));
-   if(p.map){
+   const whatsapp=consultation && /^7\d{10}$/.test(p.whatsapp||'') ? p.whatsapp : '';
+   if(p.map || whatsapp){
     const actions=appendText('div','cc-detail-actions','');
-    actions.appendChild(makeExternal('Открыть в Яндекс Картах',p.map,'cc-btn'));
+    if(p.map)actions.appendChild(makeExternal('Открыть в Яндекс Картах',p.map,'cc-btn'));
+    if(whatsapp)actions.appendChild(makeExternal('Написать в WhatsApp',messengerLink(whatsapp),'cc-btn'));
     detail.appendChild(actions);
    }
  }
  function renderList(){
    const shown=visible();
-   if(!shown.some(p=>p.id===active))active=narrow.matches?null:shown[0]?.id??null;
+   if(!shown.some(p=>p.id===active))active=narrow.matches||consultation?null:shown[0]?.id??null;
    if(detail.parentElement!==directory)directory.appendChild(detail);
    resultMeta.textContent='Найдено: '+shown.length;
    items.replaceChildren();
@@ -765,6 +801,10 @@
       button.appendChild(appendText('strong','cc-result-name',p.name));
       button.appendChild(appendText('span','cc-result-city',p.city));
       button.appendChild(appendText('span','cc-result-address',p.address));
+      if(consultation){
+       const hours=p.hours&&!/^Не указан[оа]?$/.test(p.hours)?p.hours:'График уточните по телефону';
+       button.appendChild(appendText('span','cc-result-address',hours));
+      }
       button.addEventListener('click',()=>{
        active=narrow.matches&&active===p.id?null:p.id;
        renderDetail();
@@ -776,10 +816,59 @@
  root.querySelectorAll('.cc-tab').forEach(b=>b.addEventListener('click',()=>{region=b.dataset.region;city='all';root.querySelectorAll('.cc-tab').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refreshCities();renderList()}));
  search.addEventListener('input',()=>{query=search.value;renderList()});citySelect.addEventListener('change',()=>{city=citySelect.value;renderList()});
  narrow.addEventListener('change',()=>{
-   if(!narrow.matches&&!active)active=visible()[0]?.id??null;
+   if(!narrow.matches&&!active&&!consultation)active=visible()[0]?.id??null;
    renderDetail();
  });
- refreshCities();renderList();
+ if(consultation){
+  stores.dataset.consultation='';
+  const panel=document.getElementById('aral-consultation');
+  panel.hidden=false;
+  const intro=stores.querySelector('.cc-retail-head');
+  intro.hidden=true;
+  const cityForm=document.getElementById('aral-consultation-city');
+  const cityInput=document.getElementById('aral-consultation-city-input');
+  const cityHints=document.getElementById('aral-consultation-cities');
+  const status=document.getElementById('aral-consultation-status');
+  const adviser=document.getElementById('aral-company-adviser');
+  const manager=document.getElementById('aral-manager-phone');
+  const phone=manager.getAttribute('href');
+  const write=panel.querySelector('[data-adviser-write]');
+  panel.querySelector('[data-adviser-call]').href=phone;
+  for(const name of [...new Set(points.map(point=>point.city))].sort((a,b)=>a.localeCompare(b,'ru'))){
+   cityHints.append(new Option(name,name));
+  }
+  const updateDraft=()=>{
+   write.href=messengerLink(phone.replace(/\D/g,''));
+   const storeWrite=detail.querySelector('a[href*="wa.me"]');
+   if(storeWrite){
+    const number=new URL(storeWrite.href).pathname.slice(1);
+    storeWrite.href=messengerLink(number);
+   }
+  };
+  vehicle.addEventListener('input',updateDraft);
+  updateDraft();
+  cityForm.addEventListener('submit',event=>{
+   event.preventDefault();
+   const requested=clean(cityInput.value);
+   const point=requested && points.find(store=>clean(store.city)===requested);
+   active=null;
+   city=point?point.city:'all';
+   stores.toggleAttribute('data-has-city',Boolean(point));
+   adviser.hidden=Boolean(point);
+   if(point){
+    cityInput.value=point.city;
+    renderList();
+    status.textContent='Выберите магазин по адресу и графику.';
+   }else{
+    items.replaceChildren();
+    detail.hidden=true;
+    status.textContent=requested?'В этом городе нет магазина в справочнике. Обратитесь к консультанту компании.':'Укажите город или обратитесь к консультанту компании.';
+   }
+  });
+ }else{
+  refreshCities();
+  renderList();
+ }
 })();
 
 </script><script src="../assets/aral-purchase-r12.js" defer></script><script src="../assets/aral-footer-preview-r12.js" data-site-root="../" defer></script><script src="../assets/aral-line-sidebar-preview.js" data-site-root="../" defer></script><script src="../assets/aral-markup-footer-links.js" defer></script><script src="../assets/aral-employer-feedback-r12.js" data-feedback-root="../" defer></script></body></html>
