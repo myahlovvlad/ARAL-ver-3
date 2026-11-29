@@ -60,6 +60,7 @@ async function run() {
       }
 
       for (const [path, ready] of routes) {
+        await page.goto('about:blank');
         await visit(path, ready);
         assert.equal(await page.locator('body').getAttribute('data-feedback-preview'), 'r12');
         const header = page.locator('header.aral-header-shell:visible').first();
@@ -72,6 +73,13 @@ async function run() {
         }
         assert.ok(await page.evaluate(async () => (await document.fonts.load('450 17px Nunito', 'Масло')).length));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
+        const skip = page.locator('.aral-skip-link');
+        if (!path.includes('#') && process.env.ARAL_BROWSER !== 'webkit') {
+          await page.keyboard.press('Tab');
+          assert.ok(await skip.evaluate(link => link === document.activeElement), path);
+        }
+        await skip.press('Enter');
+        assert.ok(await page.evaluate(() => document.activeElement.matches('main')), path);
         await checkLocalLinks(page, checked);
       }
 
@@ -80,6 +88,10 @@ async function run() {
       const quote = page.getByRole('link', { name: 'Запросить условия поставки', exact: true });
       assert.ok((await quote.boundingBox()).y < 900);
       assert.match(await quote.getAttribute('href'), /#contacts-wholesale$/);
+      await quote.click();
+      const oilInput = page.getByLabel('Масло или артикул');
+      await oilInput.fill('13932');
+      assert.match(await page.getByLabel('Текст запроса').inputValue(), /Масло или артикул: 13932/);
       await visit('index.html#interesting', '#view-interesting.is-active');
       await visit('pages/products-r15.html#/product/ARAL-013', '.product-detail');
       await page.waitForURL(url(catalog + '#/product/ARAL-013').href);
@@ -93,6 +105,7 @@ async function run() {
       await page.locator('#bizPurchase').click();
       await page.waitForURL(/sku=13932#contacts-wholesale$/);
       await page.waitForFunction(() => document.querySelector('#aral-order-form textarea').value.includes('13932'));
+      assert.equal(await page.getByLabel('Масло или артикул').isVisible(), false);
       await page.getByLabel('Количество упаковок').fill('4');
       await page.getByLabel('Город поставки').fill('Ногинск');
       const draft = await page.getByLabel('Текст запроса').inputValue();
@@ -108,6 +121,11 @@ async function run() {
       const storefront = page.locator('#contacts-stores a[href*="ozon.ru"]');
       assert.equal(await storefront.count(), 1);
       assert.equal(await storefront.getAttribute('target'), '_blank');
+
+      await visit(section('contacts') + '?product=ARAL-013&sku=unknown#contacts-wholesale', '#aral-order-form');
+      await page.waitForFunction(() => document.querySelector('#contacts-wholesale [data-order-context]').textContent.includes('Не удалось подтвердить'));
+      await oilInput.fill('MegaTurboral 10W-40');
+      assert.match(await page.getByLabel('Текст запроса').inputValue(), /Масло или артикул: MegaTurboral 10W-40/);
 
       for (const [id, filename] of [
         ['ARAL-008', 'ARAL-008_2025-06-02_EN.pdf'],
@@ -228,11 +246,19 @@ async function run() {
         await page.locator('[data-pair-slot="0"]').selectOption(ids[2]);
         await page.locator('[data-pair-slot="1"]').selectOption(ids[3]);
         assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), ids.slice(2));
+        await page.locator('[data-pair-slot="1"]').selectOption(ids[0]);
+        assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), [ids[2], ids[0]]);
         assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('aralProductsV13Compare'))), ids);
         assert.ok(await page.locator('.compare-table-wrap').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         await page.emulateMedia({ media: 'print' });
         assert.equal(await visibleColumns.count(), 4);
         await page.emulateMedia({ media: 'screen' });
+      }
+      await page.locator('#clearCompare').click();
+      await page.locator('#undoClearCompare').press('Enter');
+      assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('aralProductsV13Compare'))), ids);
+      if (width === 390) {
+        assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), [ids[2], ids[0]]);
       }
 
       for (const [path, ready] of [routes[0], routes[2]]) {

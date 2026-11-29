@@ -442,16 +442,19 @@ function renderProduct(id){const p=find(id);if(!p){document.title="Товар н
 <a class="text-link pdp-doc-link" href="#/product/${escape(id)}/documents">Технический паспорт и паспорт безопасности</a></div></div><div class="details-grid"><details class="detail-box product-accordion product-description" data-toggle-card="description"><summary><span class="section-title">Описание</span></summary><p>${c.description?chunks(c.description):'Описание пока недоступно.'}</p></details><details class="detail-box product-accordion product-note" data-toggle-card="note" data-product-note="${escape(id)}"><summary><span class="section-title">Примечание</span></summary><p>${escape(PRODUCT_NOTE_TEXTS[id]||'Подтверждённые сведения для этой позиции пока не опубликованы.')}</p></details><details class="detail-box wide product-accordion" open><summary><span class="section-title">Спецификации и допуски</span></summary><table class="technical-table"><tbody>${technicalRows(p)}</tbody></table></details>${verifiedPdsCharacteristics(p)}${c.storage?`<article class="detail-box wide"><h3>Хранение</h3><p>${chunks(c.storage)}</p></article>`:''}</div><div class="pdf-info" id="product-documents"><div class="document-heading"><h3>Документы на масло</h3><a class="text-link" href="contacts-employer-feedback-r12-preview.html#aral-manager-phone">Уточнить доступ у менеджера</a></div><div class="document-slots">${documentSlot(p,'pds')}${documentSlot(p,'sds')}</div></div></div>`;
 main.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>{currentVariant[id]=b.dataset.variant;let x=p.variants.find(v=>v.sku===b.dataset.variant);const stage=document.getElementById('detailStage');stage.classList.remove('photo-loaded','image-missing');stage.innerHTML=imgHTML(x,'',nameOf(p)+' '+x.volume);document.getElementById('skuText').innerHTML='Артикул: <b>'+escape(x.sku)+'</b>';const biz=document.getElementById('bizPurchase');biz.href=purchaseUrl(p,x,'contacts-wholesale');document.getElementById('retailPurchase').href=purchaseUrl(p,x,'contacts-stores');main.querySelectorAll('[data-variant]').forEach(z=>{z.classList.toggle('active',z===b);z.setAttribute('aria-pressed',String(z===b))});});bindCompare();}
 function value(p,key){let perf=p.technical?.performance||{};if(key==='category')return escape(longNames[p.category]||p.category);if(key==='sae')return escape(p.sae||'—');if(key==='volumes')return orderedVariants(p).map(x=>escape(volumeText(x.volume))).join(', ');if(key==='description')return p.content?.description?chunks(p.content.description).slice(0,360):'—';return prettyValues(perf[key])||'—';}
+const narrowComparison=matchMedia("(max-width: 760px)");
 let comparisonPair=[];
+let clearedCompare=null;
 function renderCompare(){
  document.title='Сравнение масел — ARAL';
  const productsToCompare=selected.map(find).filter(Boolean);
  const ids=productsToCompare.map(p=>p.internal_id);
+ if(ids.length)clearedCompare=null;
  comparisonPair=[...new Set([...comparisonPair.filter(id=>ids.includes(id)),...ids])].slice(0,2);
  const fieldsList=[
   ['Категория','category'],['Вязкость SAE','sae'],['API','api'],['ACEA','acea'],
-  ['Официальные одобрения','official_approvals'],['Соответствует требованиям (Meets)','meets'],
-  ['Рекомендуется для','recommended_for'],['Уровни характеристик','performance_levels'],
+  ['Одобрения','official_approvals'],['Требования (Meets)','meets'],
+  ['Рекомендации','recommended_for'],['Уровни свойств','performance_levels'],
   ['Фасовки','volumes'],['Описание','description']
  ];
  main.innerHTML=`<div class="wrap aral-compare-view">
@@ -459,7 +462,7 @@ function renderCompare(){
  <div class="compare-title"><h1>Сравните масла ARAL</h1>
  <p class="muted">Проверьте вязкость, допуски и фасовки выбранных масел перед покупкой.</p></div>
  ${!ids.length?`<div class="empty"><strong>Добавьте масла для сравнения</strong>
- <p>Выберите до четырёх товаров в каталоге.</p><a class="btn btn-primary" href="#/catalog">Подобрать масло</a></div>`:`
+ <p>${clearedCompare?"Сравнение очищено. Можно вернуть товары или начать заново.":"Выберите до четырёх товаров в каталоге."}</p><a class="btn btn-primary" href="#/catalog">Подобрать масло</a>${clearedCompare?`<button id="undoClearCompare" type="button" class="btn btn-outline">Вернуть товары</button>`:""}</div>`:`
  ${ids.length>2?`<fieldset class="aral-compare-pair">
   <legend>Пара для сравнения</legend>
   ${[0,1].map(index=>`<label>Масло ${index+1}<select data-pair-slot="${index}">
@@ -485,9 +488,18 @@ function renderCompare(){
  <p class="catalog-disclaimer">Знак «—» означает, что значение не опубликовано в каталоге.</p>`}</div>`;
 
  const selectors=[...main.querySelectorAll('[data-pair-slot]')];
- const columns=[...main.querySelectorAll('[data-compare-column]')];
+ const rows=main.querySelectorAll(".compare-table tr");
  function showPair(){
-  for(const column of columns)column.classList.toggle('outside-pair',!comparisonPair.includes(column.dataset.compareColumn));
+  const order=narrowComparison.matches?[...new Set([...comparisonPair,...ids])]:ids;
+  for(const row of rows){
+   const columns=new Map([...row.querySelectorAll('[data-compare-column]')].map(cell=>[cell.dataset.compareColumn,cell]));
+   for(const id of order){
+    const cell=columns.get(id);
+    if(!cell)continue;
+    cell.classList.toggle('outside-pair',!comparisonPair.includes(id));
+    row.append(cell);
+   }
+  }
   selectors.forEach((select,index)=>{
    select.value=comparisonPair[index];
    for(const option of select.options)option.disabled=option.value===comparisonPair[1-index];
@@ -498,12 +510,22 @@ function renderCompare(){
   showPair();
  }));
  showPair();
+ narrowComparison.onchange=showPair;
+ main.querySelector("#undoClearCompare")?.addEventListener("click",()=>{
+  selected=clearedCompare.ids;
+  comparisonPair=clearedCompare.pair;
+  try{localStorage.setItem("aralProductsV13Compare",JSON.stringify(selected))}catch{}
+  updateCompare();
+  renderCompare();
+  main.querySelector("#clearCompare")?.focus();
+ });
  main.querySelector('#clearCompare')?.addEventListener('click',()=>{
+  clearedCompare={ids:[...selected],pair:[...comparisonPair]};
   selected=[];
   try{localStorage.removeItem('aralProductsV13Compare')}catch{}
   updateCompare();
   renderCompare();
-  main.querySelector('.empty a').focus();
+  main.querySelector('#undoClearCompare').focus();
  });
  main.querySelector('#printCompare')?.addEventListener('click',()=>window.print());
  main.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{

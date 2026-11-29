@@ -7,6 +7,8 @@
   const sku = params.get('sku');
   const quantity = form.elements.namedItem('quantity');
   const city = form.elements.namedItem('city');
+  const requestedOil = form.elements.namedItem('oil');
+  const requestedOilLabel = requestedOil.closest('label');
   const message = form.elements.namedItem('message');
   const whatsApp = document.getElementById('aral-order-whatsapp');
   const managerPhone = document.getElementById('aral-manager-phone');
@@ -19,7 +21,7 @@
   function updateDraft() {
     message.value = [
       'Здравствуйте! Хотел бы уточнить условия поставки моторного масла ARAL.',
-      selection,
+      selection || (requestedOil.value.trim() ? 'Масло или артикул: ' + requestedOil.value.trim() : ''),
       quantity.value && quantity.validity.valid ? 'Количество упаковок: ' + quantity.value : '',
       city.value.trim() ? 'Город поставки: ' + city.value.trim() : '',
     ].filter(Boolean).join('\n');
@@ -53,19 +55,21 @@
 
   if (!productId && !sku) return;
   const contexts = document.querySelectorAll('[data-order-context]');
-  function showContext(text) {
+  function showContext(text, retailText = text) {
     for (const element of contexts) {
-      element.textContent = text;
+      element.textContent = element.closest('#contacts-stores') ? retailText : text;
       element.hidden = false;
     }
   }
 
   if (!/^ARAL-\d{3}$/.test(productId || '') || !/^[\w-]{1,30}$/.test(sku || '')) {
-    showContext('Выберите масло и фасовку в каталоге, чтобы приложить их к запросу.');
+    showContext('Данные фасовки неполные. Укажите масло или артикул в запросе.',
+      'Данные фасовки неполные. Проверьте артикул в каталоге.');
     return;
   }
 
   loading = true;
+  requestedOilLabel.hidden = true;
   copyButton.disabled = true;
   whatsApp.setAttribute('aria-disabled', 'true');
   showContext('Проверяем выбранную фасовку…');
@@ -83,7 +87,11 @@
       showContext(selection);
       updateDraft();
     })
-    .catch(() => showContext('Не удалось подтвердить фасовку. Сверьте артикул в каталоге.'))
+    .catch(() => {
+      requestedOilLabel.hidden = false;
+      showContext('Не удалось подтвердить фасовку. Укажите масло или артикул в запросе.',
+        'Не удалось подтвердить фасовку. Проверьте артикул в каталоге.');
+    })
     .finally(() => {
       loading = false;
       copyButton.disabled = false;

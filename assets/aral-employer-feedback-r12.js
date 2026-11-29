@@ -253,10 +253,30 @@
    });
   }
  }
+ function installSkipLink(){
+  const skip=document.createElement('a');
+  skip.className='aral-skip-link';
+  skip.textContent='К основному содержанию';
+  const currentMain=()=>[...document.querySelectorAll('main')].find(main=>main.getClientRects().length);
+  const main=currentMain();
+  if(!main)return;
+  if(!main.id)main.id='aral-main';
+  skip.href='#'+main.id;
+  skip.addEventListener('click',event=>{
+   const target=currentMain();
+   if(!target)return;
+   event.preventDefault();
+   target.tabIndex=-1;
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start'});
+  });
+  document.body.prepend(skip);
+ }
  function install(){
   rewriteInternalLinks();
   installHeader();
   installHeaderActions();
+  installSkipLink();
 
   installContactAndMenu();
   hideCoolantPublicReferences();

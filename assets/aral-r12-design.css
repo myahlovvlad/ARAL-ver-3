@@ -810,6 +810,27 @@ body .detail-stage:not(.image-missing, .photo-loaded) .photo-loading {
   scroll-margin-top: 106px;
 }
 
+body main {
+  scroll-margin-top: 90px;
+}
+
+body .aral-skip-link {
+  position: fixed;
+  z-index: 10000;
+  inset: 8px auto auto 8px;
+  padding: 10px 16px;
+  border: 2px solid var(--aral-blue);
+  border-radius: var(--aral-control-radius);
+  background: var(--aral-white);
+  color: var(--aral-navy);
+  font-weight: 800;
+  transform: translateY(calc(-100% - 16px));
+}
+
+body .aral-skip-link:focus {
+  transform: none;
+}
+
 body #assortment .pc-volumes,
 body #featured .pc-volumes {
   display: block;
@@ -874,6 +895,10 @@ body .aral-approved-identity .aral-order-context:not([hidden]) {
   font-weight: 700;
 }
 
+.aral-order-form label[hidden] {
+  display: none;
+}
+
 .aral-order-form :is(input, textarea) {
   box-sizing: border-box;
   width: 100%;
@@ -900,7 +925,7 @@ body .aral-approved-identity .aral-order-context:not([hidden]) {
   }
 }
 
-.aral-order-form :is(.aral-order-message, .aral-order-actions, .aral-order-status) {
+.aral-order-form :is(.aral-order-oil, .aral-order-message, .aral-order-actions, .aral-order-status) {
   grid-column: 1 / -1;
 }
 
@@ -1251,6 +1276,26 @@ body #view-company .aral-brand-history h1 {
   font-size: var(--aral-heading-hero);
   line-height: 1.1;
   margin: 0 0 24px;
+}
+
+body #view-interesting .aral-articles-heading {
+  padding-block: clamp(24px, 4vw, 56px) clamp(12px, 2vw, 24px);
+}
+
+body #view-interesting .aral-articles-heading h1 {
+  max-width: 24ch;
+  margin: 0;
+  color: var(--aral-navy);
+  font-size: var(--aral-heading-editorial);
+  line-height: 1.12;
+}
+
+body #view-interesting .aral-articles-heading + .section {
+  padding-top: 0;
+}
+
+#undoClearCompare {
+  margin-inline-start: 8px;
 }
 
 body #view-company .aral-brand-history .two-col {
