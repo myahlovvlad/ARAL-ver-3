@@ -754,6 +754,34 @@ body .aral-compare-view .compare-head button {
   }
 }
 
+.aral-compare-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-block: 12px 16px;
+  color: var(--aral-muted);
+}
+
+.aral-compare-tools :is(a, label) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media screen {
+  .compare-table .compare-equal {
+    display: none;
+  }
+}
+
+@media print {
+  .aral-compare-tools, #compareNoDifferences {
+    display: none !important;
+  }
+}
+
 /* Shopping and wholesale handoffs. */
 .aral-grade {
   color: inherit;
@@ -1130,21 +1158,15 @@ body #home-page .brand-copy .text-link {
   text-underline-offset: 4px;
 }
 
-.aral-home-shortcuts,
 .aral-inline-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
 }
 
-.aral-home-shortcuts {
-  max-width: 1390px;
-  padding: 14px clamp(18px, 4vw, 34px);
-  margin: auto;
-  border-block: 1px solid var(--aral-border);
-}
-
-:is(.aral-home-shortcuts, .aral-inline-nav) a {
+.aral-inline-nav a,
+.aral-featured-compare:not([hidden]),
+body #home-page #featured .section-header a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1152,6 +1174,10 @@ body #home-page .brand-copy .text-link {
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.aral-featured-compare {
+  margin-top: 16px;
 }
 
 body #home-page .aral-home-b2b {
@@ -1292,6 +1318,99 @@ body #view-interesting .aral-articles-heading h1 {
 
 body #view-interesting .aral-articles-heading + .section {
   padding-top: 0;
+}
+
+body #view-interesting .story-body h2 {
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.25;
+  margin-block: 0 8px;
+}
+
+body #view-interesting .story-body h2 a {
+  color: var(--aral-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--aral-border);
+  text-underline-offset: 4px;
+}
+
+body #view-interesting .story-body h2 a:hover {
+  text-decoration-color: var(--aral-blue);
+}
+
+body .aral-article-page {
+  width: min(100% - 40px, 68ch);
+  margin-inline: auto;
+  padding-block: clamp(24px, 5vw, 68px);
+}
+
+body.aral-article-document {
+  margin: 0;
+}
+
+body.aral-article-document header *,
+body.aral-article-document header *::before,
+body.aral-article-document header *::after {
+  box-sizing: border-box;
+}
+
+@media (min-width: 1201px) {
+  body.aral-article-document header .menu {
+    display: flex;
+    align-items: center;
+  }
+
+  body.aral-article-document header .nav-toggle {
+    display: none;
+  }
+}
+
+.aral-article-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--aral-blue);
+}
+
+body .aral-article-page h1 {
+  margin: 0 0 20px;
+  font-size: var(--aral-heading-editorial);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.aral-saecode {
+  white-space: nowrap;
+}
+
+.aral-article-page p {
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+
+.aral-article-takeaway {
+  color: var(--aral-navy);
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.aral-article-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: var(--aral-control-radius);
+  background: var(--aral-blue);
+  color: var(--aral-white);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.aral-article-page img {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+  border-radius: var(--aral-radius);
 }
 
 #undoClearCompare {

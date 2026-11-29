@@ -41,10 +41,11 @@ async function run() {
   try {
     const checked = new Set();
     for (const width of [1440, 390]) {
-      const page = await browser.newPage({
+      const context = await browser.newContext({
         viewport: { width, height: 900 },
         reducedMotion: 'reduce',
       });
+      const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('response', response => {
@@ -85,6 +86,17 @@ async function run() {
 
       await visit('', '#home-page');
       await page.waitForURL(url(home).href);
+      const chooseOil = page.locator('.aral-home-actions .aral-primary-action');
+      assert.equal(await chooseOil.innerText(), 'Подобрать масло');
+      assert.ok((await chooseOil.boundingBox()).y < 900);
+      assert.match(await chooseOil.getAttribute('href'), /#\/catalog$/);
+      assert.equal(await page.locator('.aral-home-actions').getByText('Найти магазин').count(), 1);
+      await page.locator('#featured button[data-compare]').first().click();
+      await page.locator('#homeCompareAction').click();
+      await page.waitForURL(url(catalog + '#/compare').href);
+      assert.equal(await page.locator('.compare-table thead [data-compare-column]:visible').count(), 1);
+      await page.locator('#clearCompare').click();
+      await visit(section('partners'), '#part-top');
       const quote = page.getByRole('link', { name: 'Запросить условия поставки', exact: true });
       assert.ok((await quote.boundingBox()).y < 900);
       assert.match(await quote.getAttribute('href'), /#contacts-wholesale$/);
@@ -93,6 +105,25 @@ async function run() {
       await oilInput.fill('13932');
       assert.match(await page.getByLabel('Текст запроса').inputValue(), /Масло или артикул: 13932/);
       await visit('index.html#interesting', '#view-interesting.is-active');
+      assert.equal(await page.locator('#view-interesting h1').innerText(), 'Интересное');
+      const articleLinks = await page.locator('#view-interesting .story-body h2 a').evaluateAll(links =>
+        links.map(link => [link.href, link.textContent.trim()]));
+      assert.equal(new Set(articleLinks.map(([href]) => href)).size, 6);
+      for (const [href, title] of articleLinks) {
+        await page.goto(href);
+        assert.equal(await page.locator('.aral-article-page h1').innerText(), title);
+        assert.equal(await page.locator('.aral-article-action').count(), 1);
+        assert.equal(await page.locator('[aria-current="page"]').innerText(), 'Интересное');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), href);
+      }
+      if (width === 390) {
+        await page.getByRole('button', { name: 'Открыть меню' }).click();
+        assert.equal(await page.locator('#article-menu [aria-current]').isVisible(), true);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#article-menu').isVisible(), false);
+      }
+      await page.goto(url(company + '#статья-1').href);
+      await page.waitForURL(articleLinks[0][0]);
       await visit('pages/products-r15.html#/product/ARAL-013', '.product-detail');
       await page.waitForURL(url(catalog + '#/product/ARAL-013').href);
       await checkLocalLinks(page, checked);
@@ -243,11 +274,24 @@ async function run() {
       assert.equal(await visibleColumns.count(), width === 390 ? 2 : 4);
       assert.equal(await page.locator('#floatingCompare').isVisible(), false);
       if (width === 390) {
+        const differences = page.locator('#compareDifferences');
+        const categoryRow = page.locator('.compare-table tbody tr').first();
+        await differences.check();
+        assert.equal(await categoryRow.isVisible(), false);
+        await page.emulateMedia({ media: 'print' });
+        assert.equal(await categoryRow.isVisible(), true);
+        await page.emulateMedia({ media: 'screen' });
+        await differences.uncheck();
         await page.locator('[data-pair-slot="0"]').selectOption(ids[2]);
         await page.locator('[data-pair-slot="1"]').selectOption(ids[3]);
         assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), ids.slice(2));
         await page.locator('[data-pair-slot="1"]').selectOption(ids[0]);
         assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), [ids[2], ids[0]]);
+        await page.setViewportSize({ width: 768, height: 900 });
+        await page.locator('[data-pair-slot="0"]').selectOption(ids[0]);
+        assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), [ids[0], ids[2]]);
+        await page.locator('[data-pair-slot="0"]').selectOption(ids[2]);
+        await page.setViewportSize({ width, height: 900 });
         assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('aralProductsV13Compare'))), ids);
         assert.ok(await page.locator('.compare-table-wrap').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         await page.emulateMedia({ media: 'print' });
@@ -260,6 +304,17 @@ async function run() {
       if (width === 390) {
         assert.deepEqual(await visibleColumns.evaluateAll(columns => columns.map(el => el.dataset.compareColumn)), [ids[2], ids[0]]);
       }
+
+      const secondTab = await context.newPage();
+      await secondTab.goto(url(catalog + '#/catalog').href);
+      const sharedOil = secondTab.locator('button[data-compare="' + ids[1] + '"]');
+      assert.equal(await sharedOil.getAttribute('aria-pressed'), 'true');
+      await sharedOil.click();
+      await page.getByRole('link', { name: 'Сравнение товаров: 3' }).waitFor();
+      assert.equal(await page.locator('.compare-table thead [data-compare-column="' + ids[1] + '"]').count(), 0);
+      await sharedOil.click();
+      await page.getByRole('link', { name: 'Сравнение товаров: 4' }).waitFor();
+      await secondTab.close();
 
       for (const [path, ready] of [routes[0], routes[2]]) {
         await visit(path, ready);
@@ -291,7 +346,7 @@ async function run() {
       assert.equal(await page.locator('.cc-result').count(), 35);
       assert.deepEqual(errors, []);
       console.log('R12 release routes and interactions passed at width ' + width);
-      await page.close();
+      await context.close();
     }
     console.log('Verified ' + checked.size + ' local link targets');
   } finally {

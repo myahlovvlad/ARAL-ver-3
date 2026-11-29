@@ -231,6 +231,14 @@
    label();new MutationObserver(label).observe(button,{attributes:true,attributeFilter:['aria-expanded']});
    const header=button.closest('header');
    const nav=header.querySelector('.aral-jelly-menu');
+   if(button.hasAttribute('data-aral-menu-trigger')){
+    button.addEventListener('click',()=>{
+     const expanded=button.getAttribute('aria-expanded')!=='true';
+     button.setAttribute('aria-expanded',String(expanded));
+     nav?.classList.toggle('is-open',expanded);
+     if(expanded)button.focus({preventScroll:true});
+    });
+   }
    const close=(restoreFocus=false)=>{
     if(button.getAttribute('aria-expanded')!=='true')return;
     button.setAttribute('aria-expanded','false');nav?.classList.remove('open','is-open');
