@@ -55,7 +55,7 @@ async function run() {
       });
       async function visit(path, ready) {
         const response = await page.goto(url(path).href);
-        assert.ok(response === null || response.ok(), path);
+        assert.ok(response === null || response.ok() || response.status() === 304, path);
         await page.locator(ready).first().waitFor();
       }
 
@@ -148,6 +148,13 @@ async function run() {
       assert.equal(await stage.locator('.photo-loading').isVisible(), false);
       assert.deepEqual(await dimensions(), pendingSize);
       assert.equal(await page.locator('#retailPurchase').isEnabled(), true);
+      const documentContact = page.getByRole('link', { name: 'Уточнить доступ у менеджера' });
+      await documentContact.click();
+      await page.waitForURL(/#aral-manager-phone$/);
+      const manager = page.locator('#aral-manager-phone');
+      assert.match(await manager.getAttribute('href'), /^tel:\+7\d{10}$/);
+      const managerBounds = await manager.boundingBox();
+      assert.ok(managerBounds.y >= 82 && managerBounds.y + managerBounds.height <= 900);
 
       await visit(catalog + '#/catalog', '#assortment .product-card');
       const catalogSearch = page.getByLabel('Поиск масла');

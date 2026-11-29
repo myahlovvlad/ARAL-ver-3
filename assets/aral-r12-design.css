@@ -805,7 +805,8 @@ body .detail-stage:not(.image-missing, .photo-loaded) .photo-loading {
   margin-top: 10px;
 }
 
-#product-documents {
+#product-documents,
+#aral-manager-phone {
   scroll-margin-top: 106px;
 }
 
