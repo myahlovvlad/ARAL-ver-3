@@ -38,6 +38,7 @@ ASSETS = (
     "aral-logo-header-r9.svg",
     "aral-markup-footer-links.js",
     "aral-oil-selector-r12.js",
+    "aral-price-request-r12.js",
     "aral-pds-publication-r7.js",
     "aral-r12-design.css",
     "aral-purchase-r12.js",
@@ -91,7 +92,7 @@ def write_entry(path, default, old_home=False):
     redirect = (
         f'const target = ["#company", "#interesting"].includes(location.hash)'
         f" ? {json.dumps(COMPANY)} : {fallback};\n"
-        f"location.replace(target + location.search + (target === {json.dumps(COMPANY)} ? location.hash : ''));"
+        "location.replace(target + location.search + location.hash);"
         if old_home
         else f"location.replace({fallback} + location.search + location.hash);"
     )

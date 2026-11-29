@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Продукция — ARAL</title><meta name="description" content="Рабочий HTML-прототип страницы «Продукция» ARAL с интерактивным каталогом, карточками, фасовками и сравнением."><style>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Каталог масел — ARAL</title><meta name="description" content="Рабочий HTML-прототип страницы «Продукция» ARAL с интерактивным каталогом, карточками, фасовками и сравнением."><style>
 :root{--blue:#003c98;--blue2:#0a58cf;--deep:#0b1c38;--ink:#1a2638;--slate:#617187;--line:#e0e6ed;--mist:#f3f6fa;--white:#fff;--yellow:#ffe425;--radius:16px;--max:1390px;--shadow:0 22px 65px rgba(7,38,90,.09)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:white;color:var(--ink);font:16px/1.54 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer}a{text-decoration:none;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f5c917;outline-offset:3px}a:hover{color:var(--blue2)}.wrap{max-width:var(--max);margin:auto;padding-inline:34px}.micro{font-size:11px;letter-spacing:.19em;font-weight:800;text-transform:uppercase}.blue{color:var(--blue)}.muted{color:var(--slate)}.tight{letter-spacing:-.05em}.mini-rule{width:48px;height:3px;background:var(--yellow)}
 .notice-top{background:#082c71;color:#ebf4ff;font-size:11px;letter-spacing:.065em}.notice-top .wrap{display:flex;justify-content:space-between;gap:20px;padding-block:9px}.notice-top b{color:var(--yellow)}
@@ -235,6 +235,8 @@ const longNames={PKW:'Масла для легковых автомобилей'
 const main=document.getElementById('main');
 let products=BACKUP.filter(p=>p.category!=='Coolant'), activeCat='all', search='', sae='', volume='', acea='', api='', official='', meets='', recommended='', series='', sort='default', selected=[], currentVariant={};
 const totalSKU=products.reduce((sum,p)=>sum+p.variants.length,0);
+const requestedVehicle=new URLSearchParams(location.search).get('vehicle');
+if(['PKW','Truck'].includes(requestedVehicle))activeCat=requestedVehicle;
 const comparisonStorageKey='aralProductsV13Compare';
 function readComparison(){
  try{
@@ -282,7 +284,7 @@ function imgHTML(v,cls='',alt=''){if(HELD_PHOTOS.has(v?.sku))return '<span class
 function labels(p){let arr=[];if(p.sae)arr.push('SAE '+escape(p.sae));arr.push((p.variants?.length||0)+' фас.');return arr.map(x=>`<span>${x}</span>`).join('')}
 function cardBadges(p){
  const arr=KEY_TECH_LABELS[p.internal_id]||[];
- return [p.sae?'SAE '+p.sae:null,...arr.slice(0,2)].filter(Boolean).map(x=>`<span>${escape(x)}</span>`).join('');
+ return [p.sae?'SAE '+p.sae:null,...arr.slice(0,2),p.internal_id==='ARAL-013'?'XMF®':null].filter(Boolean).map(x=>`<span>${escape(x)}</span>`).join('');
 }
 function cards(p){
  const v=startVariant(p),is=selected.includes(p.internal_id);
@@ -295,13 +297,13 @@ function cards(p){
 }
 function renderCatalog(){
 closeCatalogFilters();
-document.title='Продукция — ARAL';
+document.title='Каталог масел — ARAL';
 const saes=[...new Set(products.map(p=>p.sae).filter(Boolean))].sort(); const vols=[...new Set(products.flatMap(p=>p.variants.map(v=>v.volume)))].sort((a,b)=>parseInt(a)-parseInt(b));
 const opts=(key)=>[...new Set(products.flatMap(p=>terms(p,key)))].sort((a,b)=>a.localeCompare(b,'ru'));const seriesList=[...new Set(products.map(seriesOf))].sort();const selectOptions=(arr,prompt)=>'<option value="">'+prompt+'</option>'+arr.map(x=>'<option value="'+escape(x)+'">'+escape(x)+'</option>').join('');
 main.innerHTML=`<section class="wrap" id="assortment">
 <div class="catalog-entry">
  <div>
-  <h1>Продукция</h1>
+  <h1>Каталог масел</h1>
   <p>Введите вязкость или допуск из руководства автомобиля. Если масло уже известно, ищите по названию или артикулу.</p>
  </div>
  <a class="text-link catalog-guide" href="#howto">Руководство по подбору</a>
@@ -462,9 +464,9 @@ function documentSlot(p, kind) {
  // Ссылки ведут на конкретные PDF в Drive; доступ других посетителей зависит от прав владельца.
  return `<div class="document-slot"><strong>${title}</strong><span class="document-filename">Google Drive · может потребоваться вход</span><a class="document-view" href="${escape(url)}" target="_blank" rel="noopener noreferrer" aria-label="Посмотреть ${title} для ${escape(nameOf(p))} в Google Drive">Открыть в Google Drive</a></div>`;
 }
-function renderProduct(id){const p=find(id);if(!p){document.title="Товар не найден — ARAL";main.innerHTML='<div class="wrap empty" style="margin:65px auto">Товар не найден. <a href="#/catalog">Вернуться к продукции</a></div>';return}document.title=nameOf(p)+' — ARAL';const v=effectiveVariant(p),c=p.content||{};main.innerHTML=`<div class="wrap product-detail"><div class="subnav"><a href="#/catalog">Продукция</a> / ${escape(names[p.category]||p.category)} / ${escape(nameOf(p))}</div><div class="detail-hero"><div class="detail-stage" id="detailStage">${imgHTML(v,'',nameOf(p)+' '+v.volume)}</div><div class="detail-copy"><h1>${formatProductName(p)}</h1><div class="detail-facts">${(KEY_TECH_LABELS[id]||[]).map(t=>`<b>${escape(t)}</b>`).join('')}</div><div class="variant-label" id="variant-label">Фасовка</div><div class="variant-row" role="group" aria-labelledby="variant-label">${orderedVariants(p).map(x=>`<button type="button" class="variant ${x.sku===v.sku?'active':''}" aria-pressed="${x.sku===v.sku}" data-variant="${escape(x.sku)}">${escape(volumeText(x.volume))}</button>`).join('')}</div><div id="skuText" class="sku-text" aria-live="polite">Артикул: <b>${escape(v.sku)}</b></div><div class="pdp-actions">
+function renderProduct(id){const p=find(id);if(!p){document.title="Товар не найден — ARAL";main.innerHTML='<div class="wrap empty" style="margin:65px auto">Товар не найден. <a href="#/catalog">Вернуться к продукции</a></div>';return}document.title=nameOf(p)+' — ARAL';const v=effectiveVariant(p),c=p.content||{};main.innerHTML=`<div class="wrap product-detail"><div class="subnav"><a href="#/catalog">Продукция</a> / ${escape(names[p.category]||p.category)} / ${escape(nameOf(p))}</div><div class="detail-hero"><div class="detail-stage" id="detailStage">${imgHTML(v,'',nameOf(p)+' '+v.volume)}</div><div class="detail-copy"><h1>${formatProductName(p)}</h1><div class="detail-facts">${(KEY_TECH_LABELS[id]||[]).map(t=>`<b>${escape(t)}</b>`).join('')}</div>${id==='ARAL-013'?'<p class="aral-product-feature">XMF® · защита от износа по данным ARAL. <a href="advantages-employer-feedback-r12-preview.html#adv-xmf">Описание технологии</a></p>':''}<div class="variant-label" id="variant-label">Фасовка</div><div class="variant-row" role="group" aria-labelledby="variant-label">${orderedVariants(p).map(x=>`<button type="button" class="variant ${x.sku===v.sku?'active':''}" aria-pressed="${x.sku===v.sku}" data-variant="${escape(x.sku)}">${escape(volumeText(x.volume))}</button>`).join('')}</div><div id="skuText" class="sku-text" aria-live="polite">Артикул: <b>${escape(v.sku)}</b></div><div class="pdp-actions">
  <a class="btn btn-primary" id="retailPurchase" href="${escape(purchaseUrl(p,v,'contacts-stores'))}">Найти магазин</a>
- <a class="btn btn-outline" id="bizPurchase" href="${escape(purchaseUrl(p,v,'contacts-wholesale'))}">Запросить поставку</a>
+ <a class="btn btn-outline" id="bizPurchase" data-audience-only="business" href="${escape(purchaseUrl(p,v,'contacts-wholesale'))}">Запросить поставку</a>
  <button type="button" class="btn btn-outline compare-add ${selected.includes(id)?'selected':''}" data-compare="${id}">${selected.includes(id)?'✓ Добавлено':'+ Сравнить'}</button>
 </div>
 <a class="text-link pdp-doc-link" href="#/product/${escape(id)}/documents">Технический паспорт и паспорт безопасности</a></div></div><div class="details-grid"><details class="detail-box product-accordion product-description" data-toggle-card="description"><summary><span class="section-title">Описание</span></summary><p>${c.description?chunks(c.description):'Описание пока недоступно.'}</p></details><details class="detail-box product-accordion product-note" data-toggle-card="note" data-product-note="${escape(id)}"><summary><span class="section-title">Примечание</span></summary><p>${escape(PRODUCT_NOTE_TEXTS[id]||'Подтверждённые сведения для этой позиции пока не опубликованы.')}</p></details><details class="detail-box wide product-accordion" open><summary><span class="section-title">Спецификации и допуски</span></summary><table class="technical-table"><tbody>${technicalRows(p)}</tbody></table></details>${verifiedPdsCharacteristics(p)}${c.storage?`<article class="detail-box wide"><h3>Хранение</h3><p>${chunks(c.storage)}</p></article>`:''}</div><div class="pdf-info" id="product-documents"><div class="document-heading"><h3>Документы на масло</h3><a class="text-link" href="contacts-employer-feedback-r12-preview.html#aral-manager-phone">Уточнить доступ у менеджера</a></div><div class="document-slots">${documentSlot(p,'pds')}${documentSlot(p,'sds')}</div></div></div>`;

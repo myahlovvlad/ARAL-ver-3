@@ -430,9 +430,251 @@ body .aral-global-footer .af-bottom {
 /* Shared header used by each of the R12 page shells. */
 body header.aral-header-shell {
   position: sticky;
-  top: 0;
+  top: -40px;
   z-index: 90;
   border-width: 0 !important;
+}
+
+.aral-audience-bar {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px;
+  height: 40px;
+  border-bottom: 1px solid #ffffff33;
+}
+
+.aral-audience-bar a {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 12px;
+  color: var(--aral-on-dark);
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.aral-audience-bar a[aria-current] {
+  color: var(--aral-white);
+  box-shadow: inset 0 -2px currentColor;
+}
+
+body:not([data-aral-audience="business"]) [data-audience-only="business"],
+body[data-aral-audience="business"] [data-audience-only="retail"] {
+  display: none !important;
+}
+
+body:not([data-aral-audience="business"]):not(:has(#aral-manager-phone:target)) #contacts-wholesale {
+  display: none;
+}
+
+body header.aral-header-shell:has(.aral-audience-bar :focus-visible) {
+  top: 0;
+}
+
+.aral-catalog-nav {
+  position: relative;
+}
+
+.aral-catalog-nav summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  color: var(--aral-white);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.aral-catalog-nav summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+}
+
+.aral-catalog-nav[open] > div {
+  display: grid;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--aral-control-radius);
+  background: var(--aral-white);
+  border: 1px solid var(--aral-border);
+}
+
+body header.aral-header-shell nav .aral-catalog-nav > div a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--aral-navy) !important;
+  text-align: left;
+}
+
+body header.aral-header-shell nav .aral-catalog-nav > div a:hover {
+  background: var(--aral-ice);
+}
+
+@media (min-width: 1201px) {
+  .aral-catalog-nav > div {
+    position: absolute;
+    inset-block-start: 100%;
+  }
+}
+
+@media (max-width: 1200px) {
+  .aral-catalog-nav summary {
+    color: var(--aral-navy);
+    font-size: 15px;
+  }
+}
+
+body #home-page .aral-retail-packs {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  align-items: end;
+  gap: 12px;
+  width: min(100%, 680px);
+  padding: clamp(16px, 4vw, 54px);
+  margin: auto;
+}
+
+.aral-retail-packs img {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 31vw, 430px);
+  object-fit: contain;
+  object-position: center bottom;
+  mix-blend-mode: multiply;
+}
+
+.aral-retail-packs img + img {
+  height: clamp(105px, 24vw, 335px);
+}
+
+.oil-quick,
+.aral-price-actions,
+.aral-doc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.oil-quick button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--aral-border);
+  color: var(--aral-blue);
+  background: var(--aral-white);
+  border-radius: var(--aral-control-radius);
+}
+
+body #home-page .aral-oil-selector {
+  padding: var(--aral-section-gap) max(18px, calc((100% - 1120px) / 2));
+}
+
+body #home-page .aral-hero {
+  min-height: clamp(420px, 40vw, 620px);
+}
+
+body #home-page .aral-price-form :is(a, .aral-price-send) {
+  color: var(--aral-white);
+}
+
+.aral-product-feature {
+  color: var(--aral-muted);
+  margin: 10px 0;
+}
+
+.home-oil-help {
+  width: min(100% - 36px, 1120px);
+  margin: 12px auto;
+  border-block-end: 1px solid var(--aral-line);
+}
+
+.home-oil-help summary {
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 750;
+  color: var(--aral-navy);
+  cursor: pointer;
+}
+
+.aral-home-documents,
+.aral-home-buy,
+.aral-document-hub {
+  scroll-margin-top: 106px;
+}
+
+.aral-document-hub {
+  padding-block: var(--aral-section-gap);
+}
+
+.aral-document-hub p {
+  max-width: 68ch;
+}
+
+.aral-doc-list {
+  flex-direction: column;
+  padding-inline-start: 20px;
+}
+
+.aral-price-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  max-width: 680px;
+  margin-block: 16px;
+}
+
+.aral-home-b2b .aral-price-form {
+  grid-column: 1 / -1;
+}
+
+.aral-price-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 750;
+}
+
+.aral-price-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--aral-border);
+  border-radius: var(--aral-control-radius);
+  color: var(--aral-ink);
+  font-size: 16px;
+}
+
+.aral-price-actions,
+.aral-price-send {
+  grid-column: 1 / -1;
+}
+
+.aral-price-actions {
+  align-items: center;
+}
+
+.aral-price-actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--aral-control-radius);
+  background: var(--aral-blue);
+  color: var(--aral-white);
+  padding: 8px 14px;
+  font-weight: 750;
+}
+
+@media (max-width: 520px) {
+  .aral-price-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 body header.aral-header-shell .aral-header-row {
@@ -834,6 +1076,7 @@ body .detail-stage:not(.image-missing, .photo-loaded) .photo-loading {
 }
 
 #product-documents,
+#price-request,
 #variant-label,
 #oil-selector,
 #oil-results-heading,

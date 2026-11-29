@@ -11,7 +11,11 @@
   partners:to('pages/partners-employer-feedback-r12-preview.html'),
   advantages:to('pages/advantages-employer-feedback-r12-preview.html'),
   interesting:to('index-employer-feedback-r12-preview.html#interesting'),
-  contacts:to('pages/contacts-employer-feedback-r12-preview.html#contacts-stores')
+  contacts:to('pages/contacts-employer-feedback-r12-preview.html#contacts-stores'),
+  selector:to('index.html#oil-selector'),
+  documents:to('pages/contacts-employer-feedback-r12-preview.html#contacts-documents'),
+  sales:to('pages/contacts-employer-feedback-r12-preview.html#aral-manager-phone'),
+  price:to('pages/partners-employer-feedback-r12-preview.html#price-request')
  };
  const linkMapping=[
  ['index-employer-feedback-r11-preview.html',to('index-employer-feedback-r12-preview.html')],
@@ -81,14 +85,19 @@
  ['pages/contacts-03-markup-preview.html',routes.contacts],
  ];
  const menu=[
-  ['Продукция',routes.products,'products'],
-  ['О бренде',routes.company,'company'],
+  ['Каталог масел',routes.products,'products'],
+  ['Подбор масла',routes.selector,'selector'],
   ['Где купить',routes.contacts,'contacts'],
-  ['Сотрудничество',routes.partners,'partners'],
-  ['Преимущества ARAL',routes.advantages,'advantages'],
-  ['Для водителей',routes.drivers,'drivers'],
-  ['Интересное',routes.interesting,'interesting']
+  ['Запросить прайс',routes.price,'price'],
+  ['Документы',routes.documents,'documents'],
+  ['Отдел продаж',routes.sales,'sales']
  ];
+ const businessContext=()=>{
+  const url=new URL(location.href);
+  return url.searchParams.get('audience')==='business' ||
+   url.pathname.endsWith('/partners-employer-feedback-r12-preview.html') ||
+   url.hash==='#contacts-wholesale';
+ };
  function rewriteInternalLinks(){
   const rootPath=ROOT.pathname;
   document.querySelectorAll('a[href]').forEach(a=>{
@@ -129,19 +138,48 @@
    if(!nav)return;
    const current=header.closest('[data-route]')?.dataset.route
      ?? (header.classList.contains('site-header')?'products':null);
+   const business=businessContext();
+   const audience=document.createElement('div');
+   audience.className='aral-audience-bar';
+   audience.setAttribute('role','navigation');
+   audience.setAttribute('aria-label','Выбор аудитории');
+   audience.innerHTML='<a href="'+routes.home+'"'+(!business?' aria-current="true"':'')+'>Частным клиентам</a>'+
+    '<a href="'+routes.partners+'"'+(business?' aria-current="true"':'')+'>Бизнесу и СТО</a>';
+   header.prepend(audience);
    nav.setAttribute('aria-label','Основные разделы ARAL');
    nav.classList.add('aral-jelly-menu');
    const byKey=Object.fromEntries(menu.map(item=>[item[2],item]));
-   const groups=[
-    ['Подбор и покупка',['products','contacts','drivers']],
-    ['ARAL',['company','advantages','partners','interesting']]
-   ];
-   const link=([name,url,key])=>'<a class="aral-jelly-chip" data-aral-nav="'+key+'" href="'+url+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
-   nav.innerHTML=groups.map(([label,keys],index)=>
+   const groups=business
+    ? [['Каталог и прайс',['products','price']],['Поддержка бизнеса',['documents','sales']]]
+    : [['Подбор и покупка',['products','selector','contacts']],['Справка',['documents']]];
+   const contextLink=(address,vehicle)=>{
+    const url=new URL(address);
+    if(business)url.searchParams.set('audience','business');
+    if(vehicle)url.searchParams.set('vehicle',vehicle);
+    return url.href;
+   };
+   const link=([name,url,key])=>{
+    if(key==='products'){
+     const cars=contextLink(url,'PKW');
+     if(!business)return '<a class="aral-jelly-chip" data-aral-nav="products" href="'+cars+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
+     return '<details class="aral-catalog-nav"><summary>Каталог масел</summary><div>'+
+      '<a href="'+cars+'">Легковые автомобили</a>'+
+      '<a href="'+contextLink(url,'Truck')+'">Коммерческий транспорт</a></div></details>';
+    }
+    return '<a class="aral-jelly-chip" data-aral-nav="'+key+'" href="'+contextLink(url)+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
+   };
+   nav.innerHTML=groups.map(([label,keys])=>
     '<div class="aral-menu-group"><span class="aral-menu-group-title">'+label+'</span>'+
-    (index===0?'<a class="aral-menu-oil" href="'+routes.drivers+'#oil-selector">Подобрать масло</a>':'')+
     keys.map(key=>link(byKey[key])).join('')+'</div>').join('');
-   const links=[...nav.querySelectorAll('a')];
+   const disclosure=nav.querySelector('.aral-catalog-nav');
+   if(disclosure)document.addEventListener('click',e=>{if(!disclosure.contains(e.target))disclosure.open=false});
+   disclosure?.addEventListener('keydown',e=>{
+    if(e.key!=='Escape' || !disclosure.open)return;
+    e.stopPropagation();
+    disclosure.open=false;
+    disclosure.querySelector('summary').focus();
+   });
+   const links=[...nav.querySelectorAll('a, summary')];
    links.forEach(a=>{
     a.addEventListener('keydown',e=>{
      let next=null;
@@ -292,6 +330,7 @@
   document.body.prepend(skip);
  }
  function install(){
+  document.body.dataset.aralAudience=businessContext()?'business':'retail';
   rewriteInternalLinks();
   installHeader();
   installHeaderActions();

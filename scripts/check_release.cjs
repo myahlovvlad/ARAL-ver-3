@@ -7,11 +7,11 @@ const company = 'index-employer-feedback-r12-preview.html';
 const section = name => 'pages/' + name + '-employer-feedback-r12-preview.html';
 const catalog = section('products');
 const routes = [
-  [home, '#home-page .aral-scene.ready'],
+  [home, '#home-page .aral-retail-packs'],
   [company + '#company', '#view-company.is-active'],
   [company + '#interesting', '#view-interesting.is-active'],
   [catalog + '#/catalog', '#assortment .product-card'],
-  [section('drivers'), '#drv-intro'],
+  [section('drivers'), '#oil-selector-form'],
   [section('partners'), '#part-top'],
   [section('advantages'), '#adv-xmf'],
   [section('contacts') + '#contacts-stores', '#contacts-stores'],
@@ -66,16 +66,14 @@ async function run() {
         assert.equal(await page.locator('body').getAttribute('data-feedback-preview'), 'r12');
         const header = page.locator('header.aral-header-shell:visible').first();
         assert.equal(await header.locator('a.aral-preview-brand').count(), 1, path);
-        assert.equal(Math.round((await header.boundingBox()).height), 82, path);
+        assert.equal(Math.round((await header.locator('.aral-header-row').boundingBox()).height), 82, path);
+        assert.equal(await header.locator('.aral-audience-bar a').count(), 2);
         assert.equal(await header.locator('.aral-header-compare').getAttribute('aria-label'), 'Сравнение товаров: 0', path);
         assert.equal(await header.locator('.aral-header-count').isVisible(), false, path);
-        if (path.endsWith('#interesting')) {
-          assert.equal(await header.locator('[aria-current="page"]').innerText(), 'Интересное');
-        }
         assert.ok(await page.evaluate(async () => (await document.fonts.load('450 17px Nunito', 'Масло')).length));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
         const skip = page.locator('.aral-skip-link');
-        if (!path.includes('#') && process.env.ARAL_BROWSER !== 'webkit') {
+        if (!new URL(page.url()).hash && process.env.ARAL_BROWSER !== 'webkit') {
           await page.keyboard.press('Tab');
           assert.ok(await skip.evaluate(link => link === document.activeElement), path);
         }
@@ -91,16 +89,22 @@ async function run() {
       assert.ok((await chooseOil.boundingBox()).y < 900);
       assert.match(await chooseOil.getAttribute('href'), /#oil-selector$/);
       assert.equal(await page.locator('.aral-home-actions').getByText('Найти магазин').count(), 1);
+      assert.equal(await page.locator('[data-price-request]').count(), 0);
+      assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Частным клиентам');
       if (width === 390) {
         await page.getByRole('button', { name: 'Открыть меню' }).click();
-        const pickerLink = page.locator('.aral-jelly-menu .aral-menu-oil');
+        const pickerLink = page.locator('.aral-jelly-menu [data-aral-nav="selector"]');
         assert.ok(await pickerLink.isVisible());
         assert.match(await pickerLink.getAttribute('href'), /#oil-selector$/);
+        assert.equal(await page.locator('.aral-jelly-menu [data-aral-nav="price"]').count(), 0);
+        assert.equal(await page.locator('.aral-jelly-menu .aral-catalog-nav').count(), 0);
         await page.getByRole('button', { name: 'Закрыть меню' }).click();
       }
       await chooseOil.click();
       await page.waitForURL(/#oil-selector$/);
       const picker = page.locator('#oil-selector-form');
+      await picker.getByRole('button', { name: '5W-30', exact: true }).click();
+      assert.equal(await picker.getByLabel('Вязкость SAE').inputValue(), '5W-30');
       const resultList = page.locator('#oil-results-list');
       const status = page.locator('#oil-form-status');
       const findMatches = picker.getByRole('button', { name: 'Показать подходящие масла' });
@@ -148,10 +152,28 @@ async function run() {
       assert.equal(await page.locator('.compare-table thead [data-compare-column]:visible').count(), 1);
       await page.locator('#clearCompare').click();
       await visit(section('partners'), '#part-top');
-      const quote = page.getByRole('link', { name: 'Запросить условия поставки', exact: true });
-      assert.ok((await quote.boundingBox()).y < 900);
-      assert.match(await quote.getAttribute('href'), /#contacts-wholesale$/);
-      await quote.click();
+      assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Бизнесу и СТО');
+      assert.equal(await page.locator('.aral-jelly-menu [data-aral-nav="selector"]').count(), 0);
+      if (width === 390) await page.getByRole('button', { name: 'Открыть меню' }).click();
+      const category = page.locator('.aral-catalog-nav summary');
+      await category.click();
+      const truckCatalog = page.locator('.aral-catalog-nav a[href*="vehicle=Truck"]');
+      assert.ok(await truckCatalog.isVisible());
+      assert.match(await truckCatalog.evaluate(a => getComputedStyle(a).color), /rgb\(10, 50, 102\)/);
+      await truckCatalog.click();
+      await page.waitForURL(/audience=business&vehicle=Truck/);
+      assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Бизнесу и СТО');
+      await visit(section('partners'), '#part-top');
+      const quoteForm = page.locator('[data-price-request]');
+      await quoteForm.getByLabel('Имя').fill('Иван');
+      await quoteForm.getByLabel('Телефон').fill('+7 000 000 00 00');
+      await quoteForm.getByLabel('Компания или ИНН').fill('Тестовая компания');
+      await quoteForm.getByLabel('Планируемый объём').fill('10 канистр по 20 л');
+      await quoteForm.getByRole('button', { name: 'Подготовить запрос прайса' }).click();
+      const draftUrl = new URL(await quoteForm.getByRole('link', { name: 'Отправить в WhatsApp' }).getAttribute('href'));
+      assert.equal(draftUrl.hostname, 'wa.me');
+      assert.match(draftUrl.searchParams.get('text'), /Компания или ИНН: Тестовая компания/);
+      await visit(section('contacts') + '#contacts-wholesale', '#aral-order-form');
       const oilInput = page.getByLabel('Масло или артикул');
       await oilInput.fill('13932');
       assert.match(await page.getByLabel('Текст запроса').inputValue(), /Масло или артикул: 13932/);
@@ -164,19 +186,19 @@ async function run() {
         await page.goto(href);
         assert.equal(await page.locator('.aral-article-page h1').innerText(), title);
         assert.equal(await page.locator('.aral-article-action').count(), 1);
-        assert.equal(await page.locator('[aria-current="page"]').innerText(), 'Интересное');
+        assert.ok(await page.getByRole('link', { name: 'Все статьи' }).isVisible());
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), href);
       }
       if (width === 390) {
         await page.getByRole('button', { name: 'Открыть меню' }).click();
-        assert.equal(await page.locator('#article-menu [aria-current]').isVisible(), true);
+        assert.equal(await page.locator('#article-menu [data-aral-nav="selector"]').isVisible(), true);
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('#article-menu').isVisible(), false);
       }
       await page.goto(url(company + '#статья-1').href);
       await page.waitForURL(articleLinks[0][0]);
-      await visit('pages/products-r15.html#/product/ARAL-013', '.product-detail');
-      await page.waitForURL(url(catalog + '#/product/ARAL-013').href);
+      await visit('pages/products-r15.html?audience=business#/product/ARAL-013', '.product-detail');
+      await page.waitForURL(url(catalog + '?audience=business#/product/ARAL-013').href);
       await checkLocalLinks(page, checked);
       const variant = page.locator('.variant[data-variant]').nth(1);
       await variant.click();
@@ -233,7 +255,7 @@ async function run() {
         await route.continue();
       }, { times: 1 });
       await page.goto(url(productPath.replace('normal', 'pending')).href, { waitUntil: 'domcontentloaded' });
-      await stage.scrollIntoViewIfNeeded();
+      await stage.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
       await stage.locator('.photo-loading').waitFor();
       assert.equal(await stage.locator('.photo-failure').isVisible(), false);
       const dimensions = () => stage.evaluate(el => [el.offsetWidth, el.offsetHeight]);

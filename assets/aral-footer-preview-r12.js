@@ -11,16 +11,24 @@
         </a>
         <h2 class="af-title">Продукция и документы</h2>
         <div class="af-links">
-          <a href="${root('pages/products-employer-feedback-r12-preview.html#/catalog')}">Продукция</a>
-          <a href="https://msdspds.aral.com/" target="_blank" rel="noopener noreferrer">Паспорта PDS и SDS ↗</a>
+          <a data-audience-only="retail" href="${root('pages/products-employer-feedback-r12-preview.html?vehicle=PKW#/catalog')}">Легковые масла</a>
+          <a data-audience-only="business" href="${root('pages/products-employer-feedback-r12-preview.html?audience=business&vehicle=Truck#/catalog')}">Масла для коммерческого транспорта</a>
+          <a data-audience-only="retail" href="${root(contacts + '#contacts-documents')}">Паспорта PDS и SDS</a>
+          <a data-audience-only="business" href="${root(contacts + '?audience=business#contacts-documents')}">Паспорта PDS и SDS</a>
         </div>
       </section>
-      <nav aria-label="Покупка и поставки">
-        <h2 class="af-title">Покупка и поставки</h2>
+      <nav aria-label="Покупка" data-audience-only="retail">
+        <h2 class="af-title">Покупка</h2>
         <div class="af-links">
           <a href="${root(contacts + '#contacts-stores')}">Где купить</a>
-          <a href="${root('pages/partners-employer-feedback-r12-preview.html')}">Сотрудничество</a>
-          <a href="${root(contacts + '#contacts-wholesale')}">Отдел продаж</a>
+          <a href="${root(contacts + '#contacts-service')}">Замена масла</a>
+        </div>
+      </nav>
+      <nav aria-label="Поставки" data-audience-only="business">
+        <h2 class="af-title">Поставки</h2>
+        <div class="af-links">
+          <a href="${root('pages/partners-employer-feedback-r12-preview.html#price-request')}">Запросить прайс</a>
+          <a href="${root(contacts + '?audience=business#aral-manager-phone')}">Отдел продаж</a>
         </div>
       </nav>
       <nav aria-label="О бренде">
@@ -28,7 +36,6 @@
         <div class="af-links">
           <a href="${root(brand + '#company')}">О бренде</a>
           <a href="${root('pages/advantages-employer-feedback-r12-preview.html')}">Преимущества ARAL</a>
-          <a href="${root('pages/drivers-employer-feedback-r12-preview.html')}">Для водителей</a>
           <a href="${root(brand + '#interesting')}">Интересное</a>
         </div>
       </nav>

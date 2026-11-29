@@ -7,7 +7,8 @@
   const heading = document.getElementById('oil-results-heading');
   const list = document.getElementById('oil-results-list');
   const submit = form.querySelector('button[type="submit"]');
-  const productPage = 'products-employer-feedback-r12-preview.html';
+  const siteRoot = new URL('../', document.currentScript.src);
+  const productPage = new URL('pages/products-employer-feedback-r12-preview.html', siteRoot).href;
   const oemInput = form.elements.namedItem('oem');
   const claimLabel = form.elements.namedItem('claim').closest('label');
   const claimHelp = document.getElementById('oil-claim-help');
@@ -121,6 +122,23 @@
   });
   updateOemFields();
 
+  for (const chip of form.querySelectorAll('[data-sae]')) {
+    chip.addEventListener('click', () => {
+      const field = form.elements.namedItem('sae');
+      field.value = chip.dataset.sae;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      field.focus();
+    });
+  }
+
+  function revealHelp() {
+    if (!['#drv-steps', '#drv-labels'].includes(location.hash)) return;
+    const help = document.getElementById(location.hash.slice(1));
+    if (help instanceof HTMLDetailsElement) help.open = true;
+  }
+  window.addEventListener('hashchange', revealHelp);
+  revealHelp();
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const attempt = ++revision;
@@ -145,7 +163,7 @@
     status.textContent = 'Проверяем каталог…';
     try {
       if (!catalog) {
-        const response = await fetch('../catalog.json');
+        const response = await fetch(new URL('catalog.json', siteRoot));
         if (!response.ok) throw new Error('Catalog unavailable');
         const data = await response.json();
         if (!Array.isArray(data.products)) throw new Error('Catalog invalid');
