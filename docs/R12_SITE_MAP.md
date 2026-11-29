@@ -30,7 +30,9 @@ flowchart TD
     Drivers --> Stores
     Partners --> Geography["География продаж"]
     Partners --> Contact["Контакты для сотрудничества"]
-    Stores --> Directory["Фильтры и карточка магазина"]
+    Stores --> Directory["Поиск и фильтры магазинов"]
+    Stores --> Ozon["Витрина ARAL на Ozon"]
+    Directory --> Location["Контакты выбранного магазина"]
     Catalog --> Filter["Тип транспорта, поиск, фильтры"]
     Filter --> Product["Карточка · #/product/:id"]
     Filter --> Compare["Сравнение · #/compare"]

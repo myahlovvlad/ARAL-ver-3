@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright-core');
+const { chromium, webkit } = require('playwright-core');
 
 const base = new URL(process.argv[2]);
 const home = 'design/hero/prototypes/hero-4s-k-views/ARAL_home_employer_feedback_r12_preview.html';
@@ -35,7 +35,9 @@ async function checkLocalLinks(page, checked) {
 }
 
 async function run() {
-  const browser = await chromium.launch({ executablePath: process.env.ARAL_CHROMIUM_EXECUTABLE });
+  const browser = process.env.ARAL_BROWSER === 'webkit'
+    ? await webkit.launch()
+    : await chromium.launch({ executablePath: process.env.ARAL_CHROMIUM_EXECUTABLE });
   try {
     const checked = new Set();
     for (const width of [1440, 390]) {
@@ -98,9 +100,14 @@ async function run() {
       assert.match(draft, /Количество упаковок: 4/);
       assert.match(draft, /Город поставки: Ногинск/);
       const whatsApp = new URL(await page.locator('#aral-order-whatsapp').getAttribute('href'));
+      const phone = await page.locator('#aral-manager-phone').getAttribute('href');
+      assert.equal(whatsApp.pathname, '/' + phone.replace(/\D/g, ''));
       assert.equal(whatsApp.searchParams.get('text'), draft);
       await visit('pages/' + retailUrl, '#contacts-stores .cc-search');
       await page.waitForFunction(() => document.querySelector('#contacts-stores [data-order-context]').textContent.includes('13932'));
+      const storefront = page.locator('#contacts-stores a[href*="ozon.ru"]');
+      assert.equal(await storefront.count(), 1);
+      assert.equal(await storefront.getAttribute('target'), '_blank');
 
       for (const [id, filename] of [
         ['ARAL-008', 'ARAL-008_2025-06-02_EN.pdf'],
@@ -114,6 +121,33 @@ async function run() {
         assert.ok(response.ok(), id);
         assert.equal((await response.body()).subarray(0, 5).toString(), '%PDF-');
       }
+
+      const productPath = catalog + '?photo=normal#/product/ARAL-013';
+      await visit(productPath, '#detailStage img');
+      const stage = page.locator('#detailStage');
+      const photo = await stage.locator('img').evaluate(img => img.src);
+      let releasePhoto;
+      const waitForRelease = new Promise(resolve => { releasePhoto = resolve; });
+      await page.route(photo, async route => {
+        await waitForRelease;
+        await route.continue();
+      }, { times: 1 });
+      await page.goto(url(productPath.replace('normal', 'pending')).href, { waitUntil: 'domcontentloaded' });
+      await stage.scrollIntoViewIfNeeded();
+      await stage.locator('.photo-loading').waitFor();
+      assert.equal(await stage.locator('.photo-failure').isVisible(), false);
+      const dimensions = () => stage.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+      const pendingSize = await dimensions();
+      releasePhoto();
+      await page.locator('#detailStage.photo-loaded').waitFor();
+      assert.deepEqual(await dimensions(), pendingSize);
+      await page.route(photo, route => route.abort('failed'), { times: 1 });
+      await page.goto(url(productPath.replace('normal', 'failed')).href, { waitUntil: 'domcontentloaded' });
+      await stage.scrollIntoViewIfNeeded();
+      await stage.locator('.photo-failure').waitFor();
+      assert.equal(await stage.locator('.photo-loading').isVisible(), false);
+      assert.deepEqual(await dimensions(), pendingSize);
+      assert.equal(await page.locator('#retailPurchase').isEnabled(), true);
 
       await visit(catalog + '#/catalog', '#assortment .product-card');
       const catalogSearch = page.getByLabel('Поиск масла');
@@ -204,11 +238,19 @@ async function run() {
       const region = page.locator('#contacts-stores .cc-tab').nth(1);
       await region.click();
       assert.equal(await region.getAttribute('aria-pressed'), 'true');
-      await page.locator('.cc-result').nth(1).click();
+      const store = page.locator('.cc-result').nth(1);
+      if (width === 390) assert.equal(await page.locator('#cc-detail').isVisible(), false);
+      await store.press('Enter');
       assert.equal(await page.locator('.cc-detail a[href^="tel:"]').first().isVisible(), true);
       if (width === 390) {
-        assert.equal(await page.locator('.cc-detail h3').evaluate(title => title === document.activeElement), true);
-        assert.ok(await page.locator('.cc-detail').evaluate(detail => detail.getBoundingClientRect().top >= 82 && detail.getBoundingClientRect().top <= 180));
+        assert.equal(await store.getAttribute('aria-expanded'), 'true');
+        assert.equal(await store.evaluate(button => button.nextElementSibling.id), 'cc-detail');
+        assert.equal(await store.evaluate(button => button === document.activeElement), true);
+        await store.press('Enter');
+        assert.equal(await page.locator('#cc-detail').isVisible(), false);
+      } else {
+        assert.equal(await store.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('.cc-main-directory > #cc-detail').count(), 1);
       }
       await page.locator('.cc-search').fill('неттакогомагазина');
       await page.getByRole('button', { name: 'Сбросить поиск' }).click();

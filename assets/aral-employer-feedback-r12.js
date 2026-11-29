@@ -241,14 +241,15 @@
    document.addEventListener('click',e=>{if(!header.contains(e.target))close()});
    matchMedia('(min-width:1201px)').addEventListener('change',e=>{if(e.matches)close()});
   }
-  for(const b of document.querySelectorAll('[data-max-phone]')){
-   if(b.dataset.boundMax)return;b.dataset.boundMax='true';
+  for(const b of document.querySelectorAll('[data-max-contact]')){
+   const contact=document.getElementById(b.dataset.maxContact);
+   if(!contact)return;
    b.addEventListener('click',async()=>{
     const card=b.closest('.aral-approved-contact,.aral-contact-card,.af-contact');
     let status=card.querySelector('.aral-copy-status');
     if(!status){status=document.createElement('p');status.className='aral-copy-status';status.setAttribute('role','status');card.appendChild(status)}
-    try{await navigator.clipboard.writeText('+7 (964) 640-12-35');status.textContent='Номер MAX скопирован'}
-    catch{status.textContent='Номер для MAX: +7 (964) 640-12-35'}
+    try{await navigator.clipboard.writeText(contact.textContent.trim());status.textContent='Номер MAX скопирован'}
+    catch{status.textContent='Номер для MAX: '+contact.textContent.trim()}
    });
   }
  }

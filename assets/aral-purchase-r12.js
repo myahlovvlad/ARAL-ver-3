@@ -9,6 +9,8 @@
   const city = form.elements.namedItem('city');
   const message = form.elements.namedItem('message');
   const whatsApp = document.getElementById('aral-order-whatsapp');
+  const managerPhone = document.getElementById('aral-manager-phone');
+  const whatsAppUrl = new URL('https://wa.me/' + managerPhone.getAttribute('href').replace(/\D/g, ''));
   const copyButton = document.getElementById('aral-copy-order');
   const status = document.getElementById('aral-order-status');
   let selection = '';
@@ -21,7 +23,7 @@
       quantity.value && quantity.validity.valid ? 'Количество упаковок: ' + quantity.value : '',
       city.value.trim() ? 'Город поставки: ' + city.value.trim() : '',
     ].filter(Boolean).join('\n');
-    const link = new URL(whatsApp.href);
+    const link = new URL(whatsAppUrl);
     link.searchParams.set('text', message.value);
     whatsApp.href = link.href;
   }

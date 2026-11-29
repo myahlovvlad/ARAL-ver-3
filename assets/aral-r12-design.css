@@ -19,6 +19,7 @@
   --aral-border: #d6e3f1;
   --aral-on-dark: #c9dcf6;
   --aral-radius: 14px;
+  --aral-control-radius: 8px;
   --aral-section-gap: clamp(40px, 6vw, 88px);
   --aral-heading-hero: clamp(36px, 4.1vw, 60px);
   --aral-heading-editorial: clamp(32px, 3.6vw, 52px);
@@ -758,12 +759,43 @@ body .aral-compare-view .compare-head button {
   color: inherit;
 }
 
-body :is(.detail-stage, .product-photo, .compare-head) .photo-failure {
-  display: none !important;
+body :is(.detail-stage, .product-photo, .compare-head) .photo-notice {
+  color: var(--aral-muted);
+  font-size: 13px;
+  text-align: center;
 }
 
-body :is(.detail-stage, .product-photo, .compare-head).image-missing .photo-failure {
-  display: block !important;
+body .photo-notice > small {
+  color: inherit;
+  font-size: inherit;
+}
+
+body .detail-stage {
+  --photo-inset: clamp(14px, 3vw, 30px);
+}
+
+body .detail-stage img {
+  position: absolute;
+  inset: var(--photo-inset);
+  width: calc(100% - 2 * var(--photo-inset));
+  height: calc(100% - 2 * var(--photo-inset));
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+
+body .detail-stage > .photo-notice {
+  min-height: 0;
+}
+
+body :is(.detail-stage, .product-photo, .compare-head)
+  :is(.photo-failure, .photo-loading) {
+  display: none;
+}
+
+body :is(.detail-stage, .product-photo, .compare-head).image-missing .photo-failure,
+body .detail-stage:not(.image-missing, .photo-loaded) .photo-loading {
+  display: block;
 }
 
 .pdp-doc-link {
@@ -773,8 +805,7 @@ body :is(.detail-stage, .product-photo, .compare-head).image-missing .photo-fail
   margin-top: 10px;
 }
 
-#product-documents,
-#contacts-stores #cc-detail {
+#product-documents {
   scroll-margin-top: 106px;
 }
 
@@ -910,12 +941,72 @@ body #contacts-stores.section {
   padding-block: clamp(24px, 4vw, 56px);
 }
 
-body #contacts-stores .cc-tab {
+body #contacts-top.contacts-hero {
+  padding-block: clamp(24px, 4vw, 48px);
+  background: var(--aral-white);
+}
+
+body #contacts-top .contacts-hero-layout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 36px;
+}
+
+body #contacts-top .contacts-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+
+body #contacts-top .contacts-quick > a {
   min-height: 44px;
+  padding: 6px 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cc-retail-channels a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--aral-blue);
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+body #contacts-stores .cc-directory {
+  border-radius: var(--aral-radius);
+  box-shadow: none;
 }
 
 body #contacts-stores .cc-filter-line {
   align-items: end;
+}
+
+body #contacts-stores .cc-tabs {
+  margin: 12px 0 0;
+}
+
+body #contacts-stores :is(.cc-tab, .cc-search, .cc-city-select, .cc-btn),
+body #contacts-wholesale :is(input, textarea, .contacts-cta) {
+  border-radius: var(--aral-control-radius);
+}
+
+body #contacts-stores .cc-tab {
+  min-height: 44px;
+  font-size: 13px;
+}
+
+body #contacts-stores .cc-tab:not([aria-pressed="true"]),
+body #contacts-stores .cc-section-intro p:not(.aral-order-context) {
+  color: var(--aral-muted);
+}
+
+body #contacts-stores .cc-result:focus-visible {
+  outline: 2px solid var(--aral-blue);
+  outline-offset: -3px;
 }
 
 body #contacts-stores .aral-store-search-label {
@@ -931,11 +1022,7 @@ body #contacts-stores .cc-search-wrap svg {
   transform: none;
 }
 
-body #contacts-stores .cc-search::placeholder {
-  color: var(--aral-muted);
-}
-
-body #contacts-stores .cc-main-directory:has(.cc-detail[hidden]) {
+body #contacts-stores .cc-main-directory:has(.cc-empty) {
   grid-template-columns: 1fr;
   min-height: 0;
 }
@@ -943,6 +1030,45 @@ body #contacts-stores .cc-main-directory:has(.cc-detail[hidden]) {
 body #contacts-stores .cc-empty button {
   display: block;
   margin-top: 12px;
+}
+
+body #contacts-stores .cc-detail[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  body #contacts-stores .cc-main-directory {
+    min-height: 0;
+  }
+
+  body #contacts-stores .cc-results-items {
+    height: auto;
+    overflow: visible;
+  }
+
+  body #contacts-stores .cc-results {
+    border-right: 0;
+  }
+
+  body #contacts-stores .cc-detail {
+    padding: 16px 18px;
+    background: var(--aral-paper);
+    border-bottom: 1px solid var(--aral-line);
+  }
+
+  body #contacts-stores .cc-detail-field {
+    margin-bottom: 12px;
+  }
+
+  body #contacts-stores .cc-detail-actions {
+    margin-top: 14px;
+  }
+
+  body #contacts-stores .cc-phone-entry a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 
 /* Editorial sections use the same alignment and action colors as the catalog. */
