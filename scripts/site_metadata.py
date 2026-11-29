@@ -152,8 +152,8 @@ def publish_metadata(output, home, editorial, section_page, articles):
         path_on_disk.write_text(metadata(source, canonical, prefix + "assets/aral-cookie-r12.js", title, desc, kind, fields, image=image), encoding="utf-8")
         sitemap.append(urljoin(SITE, canonical))
 
-    home_title = "Моторные масла ARAL и подбор по требованиям двигателя"
-    home_desc = "Подберите моторное масло ARAL по вязкости и допускам. Сравните масла, выберите фасовку и найдите магазин или запросите оптовый прайс."
+    home_title = "Моторные масла ARAL для легковых и грузовых автомобилей"
+    home_desc = "Подберите моторное масло ARAL для легкового или грузового автомобиля по вязкости и допускам. Сравните масла, выберите фасовку и найдите магазин."
     long_home = (output / home).read_text(encoding="utf-8")
     root_home = long_home.replace("../../../../", "").replace('href="review.css"', f'href="{Path(home).parent.as_posix()}/review.css"').replace('href="ARAL_home_markup_preview.html"', 'href="index.html"')
     root_home = root_home.replace("</head>", """<script>
