@@ -619,7 +619,8 @@ function route(){
  }
  const target=nextView==='catalog' && ['#assortment','#howto'].includes(hash)
   ? document.getElementById(hash.slice(1))
-  : nextView==='product' && detailSection==='documents' ? document.getElementById('product-documents') : null;
+  : nextView==='product' && detailSection==='documents' ? document.getElementById('product-documents')
+  : nextView==='product' && detailSection==='purchase' ? document.getElementById('variant-label') : null;
  if(target && !catalogPositions.has(hash))target.scrollIntoView({block:'start',behavior:'instant'});
  else window.scrollTo({top:nextView==='catalog'?(catalogPositions.get(hash)??0):0,behavior:'instant'});
  updateCompare();

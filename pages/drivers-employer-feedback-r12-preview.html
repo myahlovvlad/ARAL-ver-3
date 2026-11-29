@@ -305,8 +305,8 @@
 
 
    <h1>Для водителей</h1>
-   <p class="driver-intro-text">Найдите в руководстве автомобиля вязкость и допуск, затем сверьте их в каталоге ARAL. В карточке масла можно выбрать фасовку и посмотреть документы.</p>
-   <div class="button-row"><a class="ghost-btn" href="products-r15-markup-preview.html#/catalog" >Подобрать масло</a></div>
+   <p class="driver-intro-text">Введите требования из руководства автомобиля. Сайт покажет масла ARAL по введённым требованиям.</p>
+   <div class="button-row"><a class="ghost-btn" href="#oil-selector">Подобрать масло</a></div>
   </div><aside class="driver-hero-card" aria-label="Автомобиль">
     <img src="../media/editorial/drivers-0.jpg" alt="Серебристый автомобиль на фоне моря и гор"/>
 
@@ -317,11 +317,53 @@
     <a class="mini" href="#drv-documents"><strong>Документация</strong><span>Чем различаются PDS и SDS.</span></a>
     <a class="mini" href="#drv-buy"><strong>Покупка и сервис</strong><span>Магазины сети и технический центр.</span></a>
   </nav>
- </div></section><section class="section gray driver-steps-section" id="drv-steps"><div class="container"><h2>Как выбрать моторное масло</h2><ol class="aral-numbered-steps">
- <li><h3>Откройте руководство автомобиля</h3><p>Выпишите вязкость SAE, категорию API или ACEA и допуск производителя, если он указан.</p></li>
- <li><h3>Введите обозначение в поиск</h3><p>В каталоге ARAL можно искать по вязкости, допуску, названию или артикулу.</p></li>
- <li><h3>Проверьте документ на масло</h3><p>Сверьте характеристики и статус допуска с руководством автомобиля. При сомнениях уточните совместимость в сервисе.</p></li>
-</ol><a class="ghost-btn" href="products-employer-feedback-r12-preview.html#/catalog">Подобрать масло</a></div></section><section class="section driver-labels-section" id="drv-labels"><div class="container"><h2>Как читать обозначения</h2><div class="driver-terms"><article class="driver-term"><h3>SAE — класс вязкости</h3><p>В записи 5W-30 часть с W относится к низкотемпературным свойствам, а число 30 — к высокотемпературному классу вязкости. Это не оценка качества и не полный перечень требований к маслу. Выбирайте допустимый для двигателя класс, а не просто самое жидкое или самое густое масло.</p></article><article class="driver-term"><h3>API — эксплуатационная категория</h3><p>Обозначение API описывает набор эксплуатационных требований к маслу. Сверяйте категорию с руководством автомобиля вместе с вязкостью и другими указанными требованиями. Одна категория API не подтверждает все одобрения автопроизводителей.</p></article><article class="driver-term"><h3>ACEA — эксплуатационные требования для определённых применений</h3><p>Категории ACEA различаются требованиями и областью применения. Например, обозначение C связано с совместимостью с системами доочистки выхлопа, но конкретные категории C не следует считать автоматически взаимозаменяемыми. Нужную категорию определяют требования двигателя.</p></article><article class="driver-term"><h3>OEM — требования производителя автомобиля</h3><p>OEM означает изготовителя автомобиля или оборудования. Его спецификация задаёт требования для определённых применений и может содержать дополнительные условия к API или ACEA. Поэтому название марки автомобиля в описании масла не заменяет проверку конкретной спецификации.</p></article><article class="driver-term"><div class="driver-term-key">STATUSES</div><h3>Официальное одобрение, Meets и рекомендация</h3><p>Официальное одобрение указывается отдельным статусом. Meets означает заявление изготовителя масла о соответствии требованиям; рекомендация изготовителя — отдельное указание по применению. Эти формулировки нельзя объединять в один список «допусков».</p></article><article class="driver-term"><div class="driver-term-key">SAPS</div><h3>Low SAPS — не универсальный признак подходящего масла</h3><p>SAPS относится к сульфатной зольности, фосфору и сере. Ограничение этих показателей связано с совместимостью масла с системами доочистки выхлопа. При этом категории ACEA C имеют разные пределы SAPS и другие требования: одной надписи Low SAPS или наличия сажевого фильтра недостаточно для выбора.</p></article></div></div></section><section class="section gray driver-maintenance" id="drv-use"><div class="container">
+ </div></section><section class="section gray aral-oil-selector" id="oil-selector">
+ <div class="container">
+  <h2>Подобрать масло для двигателя</h2>
+  <p class="oil-intro">Перенесите вязкость и требования из руководства к вашему двигателю. Если в руководстве несколько допустимых вариантов, проверяйте их по одному.</p>
+  <form id="oil-selector-form" class="oil-selector-form" aria-describedby="oil-form-status">
+   <label>Тип техники<select name="vehicle" required><option value="">Выберите тип техники</option><option value="PKW">Легковой автомобиль</option><option value="Truck">Грузовой автомобиль</option></select></label>
+   <label>Вязкость SAE<input name="sae" required maxlength="16" placeholder="Например, 5W-30" autocomplete="off"></label>
+   <label>Спецификация производителя (OEM)<input name="oem" maxlength="48" placeholder="Например, MB 229.51" autocomplete="off"></label>
+   <label>Как сформулировано требование по OEM<select name="claim" aria-describedby="oil-claim-help"><option value="official">Нужно официальное одобрение</option><option value="meets">Достаточно заявления о соответствии</option></select></label>
+   <small id="oil-claim-help">Этот выбор учитывается при вводе OEM. Второй вариант выбирайте, только если руководство допускает соответствие без одобрения.</small>
+   <div class="oil-form-pair">
+    <label>Категория ACEA<input name="acea" maxlength="16" placeholder="Например, C3"></label>
+    <label>Категория API<input name="api" maxlength="16" placeholder="Например, SP"></label>
+   </div>
+   <label>Сажевый фильтр<select name="dpf"><option value="">Не знаю или не указано</option><option value="yes">Есть</option><option value="no">Нет</option></select></label>
+   <div class="oil-form-actions"><button type="submit">Показать подходящие масла</button><a href="#drv-steps">Где найти данные</a></div>
+   <p id="oil-form-status" role="status"></p>
+  </form>
+  <section id="oil-results" class="oil-results" aria-labelledby="oil-results-heading" hidden>
+   <h3 id="oil-results-heading" tabindex="-1">Масла по введённым требованиям</h3>
+   <p>Выберите фасовку и найдите продавца. Наличие уточняйте в магазине.</p>
+   <div id="oil-results-list"></div>
+  </section>
+ </div>
+</section>
+<section class="section driver-steps-section" id="drv-steps">
+ <div class="container"><h2>Где найти данные автомобиля</h2>
+  <ol class="aral-numbered-steps">
+   <li><h3>Уточните модель и двигатель</h3><p>Проверьте модель, год и двигатель по документам или сервисной книжке. Если в них указан только объём, уточните код двигателя по VIN у дилера или в официальном сервисе.</p></li>
+   <li><h3>Откройте руководство для своего двигателя</h3><p>Ищите «Моторное масло» или «Заправочные ёмкости» в печатном руководстве или на сайте марки. В таблице для вашего двигателя найдите SAE, API, ACEA и спецификацию производителя, если они указаны.</p></li>
+   <li><h3>Перенесите одну строку требований</h3><p>Например, из записи «SAE 5W-30, ACEA C3, MB 229.51» перенесите 5W-30, C3 и MB 229.51. Важны все три значения. Если требования неясны, уточните их у дилера по VIN.</p></li>
+  </ol>
+  <a class="ghost-btn" href="#oil-selector">Перейти к подбору</a>
+ </div>
+</section>
+<section class="section driver-labels-section" id="drv-labels"><div class="container">
+ <h2>Как читать обозначения</h2><div class="driver-terms">
+  <article class="driver-term"><h3>SAE · вязкость</h3><p>Если руководство указывает 5W-30, введите 5W-30. У 5W-40 тот же зимний класс, но другой класс вязкости после прогрева.</p></article>
+  <article class="driver-term"><h3>API · эксплуатационная категория</h3><p>Если указано API SP, введите SP. Подбор проверяет опубликованную категорию. Возможность использовать другую категорию уточняйте по требованиям изготовителя автомобиля.</p></article>
+  <article class="driver-term"><h3>ACEA · категория масла</h3><p>При требовании ACEA C3 введите C3. Сажевый фильтр сам по себе не указывает, нужна ли C2, C3 или другая категория.</p></article>
+  <article class="driver-term"><h3>OEM · спецификация производителя</h3><p>Если указано MB 229.51, введите полный код MB 229.51. У масел с MB 229.5 и MB 229.51 разные спецификации, даже при одинаковой вязкости.</p></article>
+  <article class="driver-term"><h3>Одобрение и Meets</h3><p>Если руководство требует одобрение, выберите «Нужно официальное одобрение». Meets — заявление изготовителя масла о соответствии. Рекомендация по применению в подборе не считается одобрением.</p></article>
+  <article class="driver-term"><h3>Low SAPS и сажевый фильтр</h3><p>Low SAPS относится к содержанию сульфатной золы, фосфора и серы. Если у двигателя есть сажевый фильтр, перенесите указанный для него код OEM или ACEA. Одной надписи Low SAPS для подбора недостаточно.</p></article>
+ </div>
+ <p class="oil-reference"><a href="https://www.api.org/products-and-services/engine-oil/eolcs-categories-and-classifications/oil-categories">Категории API</a> · <a href="https://www.acea.auto/publication/acea-oil-sequences-2023/">Категории ACEA</a></p>
+</div></section>
+<section class="section gray driver-maintenance" id="drv-use"><div class="container">
 <h2>Что важно во время эксплуатации</h2>
 <div class="driver-maintenance-grid"><div class="driver-maintenance-list"><div class="driver-maintenance-item"><div><h3>Холодный пуск и рабочая температура</h3><p>Вязкость масла меняется с температурой. Низкотемпературные свойства важны при запуске, а высокотемпературный класс описывает другую часть требований. Переход на меньшую вязкость допустим только в пределах предписаний производителя автомобиля.</p></div></div><div class="driver-maintenance-item"><div><h3>Масляная плёнка и нагрузка</h3><p>Масло разделяет трущиеся поверхности, но условия смазки различаются в разных узлах и режимах работы. Формирование плёнки зависит в том числе от вязкости и скорости относительного движения деталей. Поэтому выбирать масло только по обещанию «более толстой плёнки» недостаточно.</p></div></div><div class="driver-maintenance-item"><div><h3>Чистота двигателя и обслуживание</h3><p>Эксплуатационные требования к маслу включают проверки отложений и окисления. Однако обозначение категории не позволяет рассчитать оставшийся ресурс масла в конкретном автомобиле. Проверяйте уровень способом, указанным в руководстве, и соблюдайте предусмотренный для вашего автомобиля регламент замены.</p></div></div></div>
  <div class="driver-photo-slot driver-photo-real" role="img" aria-label="Фотография обслуживания автомобиля">
@@ -342,4 +384,4 @@
     });
   });
 })();
-</script><script src="../assets/aral-footer-preview-r12.js" data-site-root="../" defer></script><script src="../assets/aral-line-sidebar-preview.js" data-site-root="../" defer></script><script src="../assets/aral-markup-footer-links.js" defer></script><script src="../assets/aral-employer-feedback-r12.js" data-feedback-root="../" defer></script></body></html>
+</script><script src="../assets/aral-oil-selector-r12.js" defer></script><script src="../assets/aral-footer-preview-r12.js" data-site-root="../" defer></script><script src="../assets/aral-line-sidebar-preview.js" data-site-root="../" defer></script><script src="../assets/aral-markup-footer-links.js" defer></script><script src="../assets/aral-employer-feedback-r12.js" data-feedback-root="../" defer></script></body></html>

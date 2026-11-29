@@ -834,8 +834,210 @@ body .detail-stage:not(.image-missing, .photo-loaded) .photo-loading {
 }
 
 #product-documents,
+#variant-label,
+#oil-selector,
+#oil-results-heading,
 #aral-manager-phone {
   scroll-margin-top: 106px;
+}
+
+.aral-menu-group {
+  display: contents;
+}
+
+.aral-menu-group-title,
+.aral-menu-oil {
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  body header.aral-header-shell nav.aral-jelly-menu:is(.open, .is-open) {
+    left: clamp(10px, 3vw, 40px) !important;
+    right: auto !important;
+    top: calc(100% + 6px) !important;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start !important;
+    width: min(640px, calc(100% - 20px)) !important;
+    max-height: calc(100dvh - 100px);
+    overflow: auto;
+    gap: 12px !important;
+    padding: 14px !important;
+    border: 1px solid var(--aral-border) !important;
+    border-radius: var(--aral-radius) !important;
+    background: var(--aral-white) !important;
+  }
+
+  .aral-menu-group {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+  }
+
+  .aral-menu-group-title {
+    display: block;
+    padding: 6px 10px;
+    color: var(--aral-muted);
+    font-size: 13px;
+    font-weight: 750;
+  }
+
+  body header.aral-header-shell nav.aral-jelly-menu .aral-menu-group .aral-jelly-chip {
+    min-height: 44px;
+    padding: 8px 10px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+
+  body header.aral-header-shell nav.aral-jelly-menu .aral-menu-group .aral-jelly-chip > span {
+    text-align: left !important;
+  }
+
+  body header.aral-header-shell nav.aral-jelly-menu .aral-menu-oil {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border-radius: var(--aral-control-radius);
+    background: var(--aral-blue);
+    color: var(--aral-white);
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: none;
+  }
+
+  body header.aral-header-shell nav.aral-jelly-menu a:focus-visible {
+    outline: 2px solid var(--aral-blue) !important;
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 500px) {
+  body header.aral-header-shell nav.aral-jelly-menu:is(.open, .is-open) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aral-menu-group + .aral-menu-group {
+    border-top: 1px solid var(--aral-line);
+    padding-top: 8px;
+  }
+}
+
+.oil-intro,
+.oil-results {
+  max-width: 70ch;
+}
+
+.oil-selector-form {
+  display: grid;
+  gap: 16px 20px;
+  max-width: 760px;
+  margin-top: 20px;
+}
+
+.oil-selector-form label {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 750;
+}
+
+.oil-selector-form label[hidden] {
+  display: none;
+}
+
+.oil-selector-form :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--aral-border);
+  border-radius: var(--aral-control-radius);
+  background: var(--aral-white);
+  color: var(--aral-ink);
+  font: 450 16px var(--aral-font);
+  padding-inline: 12px;
+}
+
+.oil-form-pair,
+.oil-form-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.oil-form-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.oil-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.oil-form-actions button,
+.oil-match a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--aral-control-radius);
+  color: var(--aral-white);
+  background: var(--aral-blue);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.oil-form-actions button:disabled {
+  opacity: .65;
+}
+
+.oil-form-actions a,
+.oil-reference a {
+  color: var(--aral-blue);
+}
+
+#oil-claim-help,
+#oil-form-status,
+.oil-match p {
+  margin: 0;
+  color: var(--aral-muted);
+}
+
+#oil-form-status:empty {
+  display: none;
+}
+
+.oil-results {
+  margin-top: 28px;
+}
+
+.oil-match {
+  display: grid;
+  gap: 8px;
+  align-items: start;
+  justify-items: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--aral-line);
+}
+
+.oil-match h4 {
+  margin: 0;
+  color: var(--aral-navy);
+  font-size: 18px;
+}
+
+@media (min-width: 761px) {
+  .oil-selector-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .oil-selector-form :is(small, .oil-form-pair, .oil-form-actions, #oil-form-status) {
+    grid-column: 1 / -1;
+  }
 }
 
 body main {

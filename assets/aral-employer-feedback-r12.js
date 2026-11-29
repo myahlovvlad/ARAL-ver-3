@@ -131,15 +131,26 @@
      ?? (header.classList.contains('site-header')?'products':null);
    nav.setAttribute('aria-label','Основные разделы ARAL');
    nav.classList.add('aral-jelly-menu');
-   nav.innerHTML=menu.map(([name,url,key])=>'<a class="aral-jelly-chip" data-aral-nav="'+key+'" href="'+url+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>').join('');
+   const byKey=Object.fromEntries(menu.map(item=>[item[2],item]));
+   const groups=[
+    ['Подбор и покупка',['products','contacts','drivers']],
+    ['ARAL',['company','advantages','partners','interesting']]
+   ];
+   const link=([name,url,key])=>'<a class="aral-jelly-chip" data-aral-nav="'+key+'" href="'+url+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
+   nav.innerHTML=groups.map(([label,keys],index)=>
+    '<div class="aral-menu-group"><span class="aral-menu-group-title">'+label+'</span>'+
+    (index===0?'<a class="aral-menu-oil" href="'+routes.drivers+'#oil-selector">Подобрать масло</a>':'')+
+    keys.map(key=>link(byKey[key])).join('')+'</div>').join('');
    const links=[...nav.querySelectorAll('a')];
-   links.forEach((a,i)=>{
+   links.forEach(a=>{
     a.addEventListener('keydown',e=>{
      let next=null;
-     if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(i+1)%links.length;
-     if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(i+links.length-1)%links.length;
-     if(e.key==='Home')next=0;if(e.key==='End')next=links.length-1;
-     if(next!==null){e.preventDefault();links[next].focus()}
+     const visible=links.filter(link=>link.getClientRects().length);
+     const index=visible.indexOf(a);
+     if(e.key==='ArrowRight'||e.key==='ArrowDown')next=(index+1)%visible.length;
+     if(e.key==='ArrowLeft'||e.key==='ArrowUp')next=(index+visible.length-1)%visible.length;
+     if(e.key==='Home')next=0;if(e.key==='End')next=visible.length-1;
+     if(next!==null&&visible[next]){e.preventDefault();visible[next].focus()}
     });
    });
   });

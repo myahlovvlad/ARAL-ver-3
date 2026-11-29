@@ -17,7 +17,7 @@
 ```mermaid
 flowchart TD
     Home["Главная · HERO"] --> Nav["Основное меню"]
-    Home -->|Подобрать масло| Catalog
+    Home -->|Подобрать масло| Selector["Подбор по требованиям двигателя"]
     Home -->|Найти магазин| Stores
     Nav --> Catalog["Продукция"]
     Nav --> Brand["О бренде"]
@@ -28,7 +28,8 @@ flowchart TD
     Nav --> Articles["Интересное"]
     Footer["Подвал"] --> Drivers
     Footer --> Articles["Интересное"]
-    Drivers --> Catalog
+    Drivers --> Selector
+    Selector -->|Приобрести| Product
     Drivers --> Stores
     Partners --> Geography["География продаж"]
     Partners --> Contact["Контакты для сотрудничества"]

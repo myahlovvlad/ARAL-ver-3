@@ -37,6 +37,7 @@ ASSETS = (
     "aral-line-sidebar-preview.js",
     "aral-logo-header-r9.svg",
     "aral-markup-footer-links.js",
+    "aral-oil-selector-r12.js",
     "aral-pds-publication-r7.js",
     "aral-r12-design.css",
     "aral-purchase-r12.js",
