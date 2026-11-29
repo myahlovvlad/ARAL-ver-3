@@ -6,6 +6,54 @@
   font-display: swap;
 }
 
+.aral-cookie-panel[hidden] {
+  display: none;
+}
+
+.aral-cookie-panel {
+  position: fixed;
+  z-index: 11000;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto;
+  box-sizing: border-box;
+  width: min(530px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--aral-border);
+  border-radius: var(--aral-radius);
+  background: var(--aral-white);
+  color: var(--aral-ink);
+  box-shadow: 0 6px 28px #0a326626;
+}
+
+.aral-cookie-panel h2,
+.aral-cookie-panel p {
+  margin: 0 0 8px;
+}
+
+.aral-cookie-panel h2 { font-size: 20px; }
+.aral-cookie-panel a { color: var(--aral-navy); }
+.aral-cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.aral-cookie-actions button,
+.aral-cookie-settings {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--aral-control-radius);
+  font-weight: 750;
+  cursor: pointer;
+}
+.aral-cookie-actions button { background: var(--aral-white); color: var(--aral-navy); }
+.aral-cookie-settings {
+  display: block;
+  margin: 0 auto 16px;
+  background: transparent;
+  color: var(--aral-white);
+}
+
+.aral-index-facts dt { font-weight: 750; }
+.aral-index-facts dd { margin: 0 0 12px; }
+
 :root {
   --aral-font: Nunito, system-ui, "Segoe UI", sans-serif;
   --aral-navy: #0a3266;

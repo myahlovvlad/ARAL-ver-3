@@ -4,14 +4,14 @@
  const ROOT=new URL(script?.dataset.feedbackRoot||'./',document.baseURI);
  const to=p=>new URL(p,ROOT).href;
  const routes={
-  home:to('design/hero/prototypes/hero-4s-k-views/ARAL_home_employer_feedback_r12_preview.html'),
-  company:to('index-employer-feedback-r12-preview.html#company'),
+  home:to('index.html'),
+  company:to('brand.html'),
   products:to('pages/products-employer-feedback-r12-preview.html#/catalog'),
   drivers:to('pages/drivers-employer-feedback-r12-preview.html'),
   partners:to('pages/partners-employer-feedback-r12-preview.html'),
   advantages:to('pages/advantages-employer-feedback-r12-preview.html'),
   interesting:to('index-employer-feedback-r12-preview.html#interesting'),
-  knowledge:to('index-employer-feedback-r12-preview.html#interesting'),
+  knowledge:to('knowledge.html'),
   contacts:to('pages/contacts-employer-feedback-r12-preview.html#contacts-stores'),
   selector:to('index.html#oil-selector'),
   documents:to('pages/contacts-employer-feedback-r12-preview.html#contacts-documents'),
@@ -193,7 +193,7 @@
    });
   };
   const syncCounts=()=>{
-   let count=0;try{const values=JSON.parse(localStorage.getItem('aralProductsV13Compare')||'[]');if(Array.isArray(values))count=values.filter(v=>typeof v==='string').slice(0,4).length}catch{}
+   let count=0;try{const values=JSON.parse((window.aralStorage ?? localStorage).getItem('aralProductsV13Compare')||'[]');if(Array.isArray(values))count=values.filter(v=>typeof v==='string').slice(0,4).length}catch{}
    paintCount(count);
   };
   syncCounts();window.addEventListener('pageshow',syncCounts);window.addEventListener('storage',e=>{if(!e.key||e.key==='aralProductsV13Compare')syncCounts()});

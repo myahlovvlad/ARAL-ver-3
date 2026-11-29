@@ -34,17 +34,81 @@ async function checkLocalLinks(page, checked) {
   }
 }
 
+async function checkIndexing(browser) {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const sitemap = await context.request.get(url('sitemap.xml').href);
+  assert.ok(sitemap.ok());
+  const entries = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), match => new URL(match[1]));
+  assert.ok(entries.length >= 30);
+  assert.equal(new Set(entries.map(entry => entry.href)).size, entries.length);
+  const prefix = entries[0].pathname;
+  const titles = new Set();
+  const page = await context.newPage();
+  for (const entry of entries) {
+    assert.ok(entry.pathname.startsWith(prefix), entry.href);
+    assert.ok((await page.goto(url(entry.pathname.slice(prefix.length)).href)).ok(), entry.href);
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), entry.href);
+    assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /^index,follow/);
+    const title = await page.title();
+    assert.ok(title && !titles.has(title), title);
+    titles.add(title);
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(schema.url, entry.href);
+    assert.equal(schema.inLanguage, 'ru');
+    assert.ok(schema.description);
+    assert.equal(await page.locator('h1:visible').count(), 1, entry.href);
+  }
+  await context.close();
+  console.log('Verified ' + entries.length + ' indexable pages without JavaScript');
+}
+
+async function checkCookieSettings(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(base.href);
+  const panel = page.locator('.aral-cookie-panel');
+  const settings = page.locator('.aral-cookie-settings:visible').first();
+  const choice = name => panel.getByRole('button', { name });
+  const storedList = () => page.evaluate(() => localStorage.getItem('aralProductsV13Compare'));
+  await panel.waitFor();
+  await choice('Без сохранения').click();
+  await panel.waitFor({ state: 'hidden' });
+  await page.locator('#featured button[data-compare]').first().click();
+  assert.equal(await storedList(), null);
+  await page.locator('.aral-header-compare').click();
+  await page.locator('.compare-table thead [data-compare-column]').first().waitFor();
+  assert.equal(await storedList(), null);
+  await settings.click();
+  await choice('Разрешить сохранение').click();
+  assert.equal(JSON.parse(await storedList()).length, 1);
+  await page.reload();
+  await panel.waitFor({ state: 'hidden' });
+  const cookie = (await context.cookies()).find(item => item.name === 'aral_preferences');
+  assert.equal(cookie.value, 'functional');
+  assert.equal(cookie.path, base.pathname);
+  if (browser.browserType().name() === 'chromium') assert.equal(cookie.sameSite, 'Lax');
+  assert.equal(cookie.secure, base.protocol === 'https:');
+  await settings.click();
+  await choice('Без сохранения').click();
+  assert.equal(await storedList(), null);
+  await context.close();
+  console.log('Verified consent, persistence, and revocation');
+}
+
 async function run() {
   const browser = process.env.ARAL_BROWSER === 'webkit'
     ? await webkit.launch()
     : await chromium.launch({ executablePath: process.env.ARAL_CHROMIUM_EXECUTABLE });
   try {
+    await checkIndexing(browser);
+    await checkCookieSettings(browser);
     const checked = new Set();
     for (const width of [1440, 390]) {
       const context = await browser.newContext({
         viewport: { width, height: 900 },
         reducedMotion: 'reduce',
       });
+      await context.addCookies([{name: 'aral_preferences', value: 'functional', url: base.href}]);
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -70,7 +134,7 @@ async function run() {
         assert.equal(await header.locator('.aral-static-nav').isVisible(), true, path);
         assert.equal(await header.locator('.aral-audience-bar a').count(), 2);
         assert.equal(await header.locator('.aral-header-compare').getAttribute('aria-label'), 'Сравнение товаров: 0', path);
-        assert.equal(await header.locator('.aral-header-count').isVisible(), false, path);
+        await header.locator('.aral-header-count').waitFor({state: 'hidden'});
         assert.ok(await page.evaluate(async () => (await document.fonts.load('450 17px Nunito', 'Масло')).length));
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path);
         const skip = page.locator('.aral-skip-link');
@@ -84,7 +148,7 @@ async function run() {
       }
 
       await visit('', '#home-page');
-      await page.waitForURL(url(home).href);
+      await page.waitForURL(base.href);
       const chooseOil = page.locator('.aral-home-actions .aral-primary-action');
       assert.equal(await chooseOil.innerText(), 'Подобрать масло');
       assert.ok((await chooseOil.boundingBox()).y < 900);
@@ -133,7 +197,7 @@ async function run() {
       await visit(section('partners'), '#part-top');
       const businessKnowledge = new URL(await knowledgeLink.getAttribute('href'));
       assert.equal(businessKnowledge.searchParams.get('audience'), 'business');
-      assert.equal(businessKnowledge.hash, new URL(knowledgeHref).hash);
+      assert.equal(businessKnowledge.pathname, new URL(knowledgeHref).pathname);
       await visit('', '#home-page');
       const storeAction = page.locator('.aral-home-actions .aral-action-outline');
       assert.equal(await storeAction.evaluate(a => getComputedStyle(a).borderTopColor), 'rgb(10, 50, 102)');

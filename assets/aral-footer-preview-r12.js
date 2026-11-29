@@ -2,7 +2,6 @@
   const base = new URL(document.currentScript.dataset.siteRoot || './', document.baseURI);
   const root = path => new URL(path, base).href;
   const contacts = 'pages/contacts-employer-feedback-r12-preview.html';
-  const brand = 'index-employer-feedback-r12-preview.html';
   const markup = `<div class="af-inner">
     <div class="af-layout">
       <section aria-label="Продукция и документы">
@@ -34,9 +33,9 @@
       <nav aria-label="О бренде">
         <h2 class="af-title">ARAL</h2>
         <div class="af-links">
-          <a href="${root(brand + '#company')}">О бренде</a>
+          <a href="${root('brand.html')}">О бренде</a>
           <a href="${root('pages/advantages-employer-feedback-r12-preview.html')}">Преимущества ARAL</a>
-          <a data-knowledge-link href="${root(brand + '#interesting')}">База знаний</a>
+          <a data-knowledge-link href="${root('knowledge.html')}">База знаний</a>
         </div>
       </nav>
     </div>

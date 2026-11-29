@@ -240,12 +240,12 @@ if(['PKW','Truck'].includes(requestedVehicle))activeCat=requestedVehicle;
 const comparisonStorageKey='aralProductsV13Compare';
 function readComparison(){
  try{
-  const saved=JSON.parse(localStorage.getItem(comparisonStorageKey)||'[]');
+  const saved=JSON.parse((window.aralStorage ?? localStorage).getItem(comparisonStorageKey)||'[]');
   return Array.isArray(saved)?[...new Set(saved)].filter(id=>products.some(p=>p.internal_id===id)).slice(0,4):[];
  }catch{return null}
 }
 function saveComparison(){
- try{localStorage.setItem(comparisonStorageKey,JSON.stringify(selected))}catch{}
+ try{(window.aralStorage ?? localStorage).setItem(comparisonStorageKey,JSON.stringify(selected))}catch{}
 }
 selected=readComparison()??[];
 const pic=(v)=>SUPPLIED_PHOTOS[v?.sku]||(SOURCE+(v?.image||'').replace(/^\/+/, ''));
@@ -639,6 +639,7 @@ function refreshSavedComparison(){
  updateCompare();
 }
 window.addEventListener('pageshow',refreshSavedComparison);
+window.addEventListener('aral:storage-preference',()=>{saveComparison();updateCompare()});
 window.addEventListener('storage',event=>{
  if(!event.key||event.key===comparisonStorageKey)refreshSavedComparison();
 });

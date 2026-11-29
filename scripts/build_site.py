@@ -6,6 +6,7 @@ import html
 import json
 from pathlib import Path
 import shutil
+from site_metadata import SITE, publish_metadata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,7 @@ SECTIONS = {
     "contacts-03": "contacts",
 }
 ASSETS = (
+    "aral-cookie-r12.js",
     "aral-contour-preview.css",
     "aral-contour-targeted-plus20.css",
     "aral-contour-stream-home.svg",
@@ -86,19 +88,15 @@ def media_paths():
                 yield item.relative_to(ROOT).as_posix()
 
 
-def write_entry(path, default, old_home=False):
+def write_entry(path, default, canonical):
     link = html.escape(default, quote=True)
     fallback = json.dumps(default)
-    redirect = (
-        f'const target = ["#company", "#interesting"].includes(location.hash)'
-        f" ? {json.dumps(COMPANY)} : {fallback};\n"
-        "location.replace(target + location.search + location.hash);"
-        if old_home
-        else f"location.replace({fallback} + location.search + location.hash);"
-    )
+    redirect = f"location.replace({fallback} + location.search + location.hash);"
     path.write_text(
         '<!doctype html>\n<html lang="ru"><meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="robots" content="noindex,follow">\n'
+        f'<link rel="canonical" href="{SITE}{canonical}">\n'
         f'<title>ARAL</title><script>{redirect}</script>\n'
         f'<a href="{link}">Открыть сайт ARAL</a></html>\n',
         encoding="utf-8",
@@ -132,9 +130,10 @@ def build(output):
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / source, destination)
 
-    write_entry(output / "index.html", HOME, old_home=True)
+    publish_metadata(output, HOME, COMPANY, section_page, (*ARTICLES, *GUIDES))
     for legacy, section in SECTIONS.items():
-        write_entry(output / f"pages/{legacy}.html", Path(section_page(section)).name)
+        target = section_page(section)
+        write_entry(output / f"pages/{legacy}.html", Path(target).name, target if section != "drivers" else "")
     (output / ".nojekyll").touch()
     print(f"Built ARAL R12 in {output} ({len(sources)} source files, {len(APPROVED_PDFS)} approved PDFs)")
 
