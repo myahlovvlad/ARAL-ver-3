@@ -51,7 +51,6 @@ ASSETS = (
 )
 HERO_ASSETS = (
     "review.css",
-    "review.js",
     "assets/barrel.svg",
     "assets/main-1l.svg",
     "assets/pack-20l.svg",

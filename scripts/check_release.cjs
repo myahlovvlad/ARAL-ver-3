@@ -66,7 +66,8 @@ async function run() {
         assert.equal(await page.locator('body').getAttribute('data-feedback-preview'), 'r12');
         const header = page.locator('header.aral-header-shell:visible').first();
         assert.equal(await header.locator('a.aral-preview-brand').count(), 1, path);
-        assert.equal(Math.round((await header.locator('.aral-header-row').boundingBox()).height), 82, path);
+        assert.equal(await header.locator('.home-menu-toggle,.nav-toggle,.mobile-toggle').count(), 0, path);
+        assert.equal(await header.locator('.aral-static-nav').isVisible(), true, path);
         assert.equal(await header.locator('.aral-audience-bar a').count(), 2);
         assert.equal(await header.locator('.aral-header-compare').getAttribute('aria-label'), 'Сравнение товаров: 0', path);
         assert.equal(await header.locator('.aral-header-count').isVisible(), false, path);
@@ -91,15 +92,13 @@ async function run() {
       assert.equal(await page.locator('.aral-home-actions').getByText('Найти магазин').count(), 1);
       assert.equal(await page.locator('[data-price-request]').count(), 0);
       assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Частным клиентам');
-      if (width === 390) {
-        await page.getByRole('button', { name: 'Открыть меню' }).click();
-        const pickerLink = page.locator('.aral-jelly-menu [data-aral-nav="selector"]');
-        assert.ok(await pickerLink.isVisible());
-        assert.match(await pickerLink.getAttribute('href'), /#oil-selector$/);
-        assert.equal(await page.locator('.aral-jelly-menu [data-aral-nav="price"]').count(), 0);
-        assert.equal(await page.locator('.aral-jelly-menu .aral-catalog-nav').count(), 0);
-        await page.getByRole('button', { name: 'Закрыть меню' }).click();
-      }
+      const pickerLink = page.locator('.aral-static-nav [data-aral-nav="selector"]');
+      assert.ok(await pickerLink.isVisible());
+      assert.match(await pickerLink.getAttribute('href'), /#oil-selector$/);
+      assert.equal(await page.locator('.aral-static-nav [data-aral-nav="price"]').count(), 0);
+      const storeAction = page.locator('.aral-home-actions .aral-action-outline');
+      assert.equal(await storeAction.evaluate(a => getComputedStyle(a).borderTopColor), 'rgb(10, 50, 102)');
+      assert.equal(await chooseOil.evaluate(a => getComputedStyle(a).backgroundColor), 'rgb(10, 50, 102)');
       await chooseOil.click();
       await page.waitForURL(/#oil-selector$/);
       const picker = page.locator('#oil-selector-form');
@@ -153,13 +152,9 @@ async function run() {
       await page.locator('#clearCompare').click();
       await visit(section('partners'), '#part-top');
       assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Бизнесу и СТО');
-      assert.equal(await page.locator('.aral-jelly-menu [data-aral-nav="selector"]').count(), 0);
-      if (width === 390) await page.getByRole('button', { name: 'Открыть меню' }).click();
-      const category = page.locator('.aral-catalog-nav summary');
-      await category.click();
-      const truckCatalog = page.locator('.aral-catalog-nav a[href*="vehicle=Truck"]');
+      assert.equal(await page.locator('.aral-static-nav [data-aral-nav="selector"]').count(), 0);
+      const truckCatalog = page.locator('.aral-static-nav a[href*="vehicle=Truck"]');
       assert.ok(await truckCatalog.isVisible());
-      assert.match(await truckCatalog.evaluate(a => getComputedStyle(a).color), /rgb\(10, 50, 102\)/);
       await truckCatalog.click();
       await page.waitForURL(/audience=business&vehicle=Truck/);
       assert.equal(await page.locator('.aral-audience-bar [aria-current]').innerText(), 'Бизнесу и СТО');
@@ -189,12 +184,7 @@ async function run() {
         assert.ok(await page.getByRole('link', { name: 'Все статьи' }).isVisible());
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), href);
       }
-      if (width === 390) {
-        await page.getByRole('button', { name: 'Открыть меню' }).click();
-        assert.equal(await page.locator('#article-menu [data-aral-nav="selector"]').isVisible(), true);
-        await page.keyboard.press('Escape');
-        assert.equal(await page.locator('#article-menu').isVisible(), false);
-      }
+      assert.equal(await page.locator('#article-menu [data-aral-nav="selector"]').isVisible(), true);
       await page.goto(url(company + '#статья-1').href);
       await page.waitForURL(articleLinks[0][0]);
       await visit('pages/products-r15.html?audience=business#/product/ARAL-013', '.product-detail');
@@ -224,6 +214,7 @@ async function run() {
       await page.waitForFunction(() => document.querySelector('#contacts-stores [data-order-context]').textContent.includes('13932'));
       const storefront = page.locator('#contacts-stores a[href*="ozon.ru"]');
       assert.equal(await storefront.count(), 1);
+      assert.match(await storefront.innerText(), /Ассортимент ARAL на Ozon/);
       assert.equal(await storefront.getAttribute('target'), '_blank');
 
       await visit(section('contacts') + '?product=ARAL-013&sku=unknown#contacts-wholesale', '#aral-order-form');
@@ -281,7 +272,7 @@ async function run() {
       await visit(catalog + '#/catalog', '#assortment .product-card');
       const catalogSearch = page.getByLabel('Поиск масла');
       const searchTop = await catalogSearch.evaluate(input => input.getBoundingClientRect().top);
-      assert.ok(searchTop > 0 && searchTop < 400, 'Search must be in the first screen');
+      assert.ok(searchTop > 0 && searchTop < 500, 'Search must be in the first screen');
       await page.locator('a.catalog-guide').click();
       await page.waitForURL(url(catalog + '#howto').href);
       await page.waitForFunction(() => {
@@ -303,12 +294,6 @@ async function run() {
       await page.waitForFunction(position => Math.abs(scrollY - position) < 3, beforeProduct);
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
       if (width === 390) {
-        const menu = page.locator('header .aral-menu-toggle');
-        await menu.click();
-        assert.equal(await menu.getAttribute('aria-expanded'), 'true');
-        await checkLocalLinks(page, checked);
-        await menu.press('Escape');
-        assert.equal(await menu.getAttribute('aria-expanded'), 'false');
         await page.locator('.mobile-filter-open').click();
         await page.locator('#filtersPanel.drawer-open').waitFor();
         assert.ok(await page.locator('dialog[open] #closeFilters').evaluate(button => {

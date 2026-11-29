@@ -131,8 +131,7 @@
     brand.href=routes.home;brand.setAttribute('aria-label','ARAL — на главную');
     brand.classList.add('aral-preview-brand');
     brand.innerHTML='<img src="'+to('assets/aral-logo-header-r9.svg')+'" alt="Логотип ARAL" width="64" height="64" decoding="async">';
-    const toggle=header.querySelector('.home-menu-toggle,.nav-toggle,.mobile-toggle');
-    if(toggle)brand.after(toggle);
+
    }
    const nav=header.querySelector('nav.home-menu,nav.navlinks,nav.menu');
    if(!nav)return;
@@ -147,39 +146,16 @@
     '<a href="'+routes.partners+'"'+(business?' aria-current="true"':'')+'>Бизнесу и СТО</a>';
    header.prepend(audience);
    nav.setAttribute('aria-label','Основные разделы ARAL');
-   nav.classList.add('aral-jelly-menu');
-   const byKey=Object.fromEntries(menu.map(item=>[item[2],item]));
-   const groups=business
-    ? [['Каталог и прайс',['products','price']],['Поддержка бизнеса',['documents','sales']]]
-    : [['Подбор и покупка',['products','selector','contacts']],['Справка',['documents']]];
-   const contextLink=(address,vehicle)=>{
+   header.querySelectorAll('.home-menu-toggle,.nav-toggle,.mobile-toggle').forEach(button=>button.remove());
+   nav.className='aral-static-nav';
+   const keys=business?['products','price','documents','sales']:['products','selector','contacts','documents'];
+   nav.innerHTML=menu.filter(item=>keys.includes(item[2])).map(([name,address,key])=>{
     const url=new URL(address);
     if(business)url.searchParams.set('audience','business');
-    if(vehicle)url.searchParams.set('vehicle',vehicle);
-    return url.href;
-   };
-   const link=([name,url,key])=>{
-    if(key==='products'){
-     const cars=contextLink(url,'PKW');
-     if(!business)return '<a class="aral-jelly-chip" data-aral-nav="products" href="'+cars+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
-     return '<details class="aral-catalog-nav"><summary>Каталог масел</summary><div>'+
-      '<a href="'+cars+'">Легковые автомобили</a>'+
-      '<a href="'+contextLink(url,'Truck')+'">Коммерческий транспорт</a></div></details>';
-    }
-    return '<a class="aral-jelly-chip" data-aral-nav="'+key+'" href="'+contextLink(url)+'"'+(current===key?' aria-current="page"':'')+'><span>'+name+'</span></a>';
-   };
-   nav.innerHTML=groups.map(([label,keys])=>
-    '<div class="aral-menu-group"><span class="aral-menu-group-title">'+label+'</span>'+
-    keys.map(key=>link(byKey[key])).join('')+'</div>').join('');
-   const disclosure=nav.querySelector('.aral-catalog-nav');
-   if(disclosure)document.addEventListener('click',e=>{if(!disclosure.contains(e.target))disclosure.open=false});
-   disclosure?.addEventListener('keydown',e=>{
-    if(e.key!=='Escape' || !disclosure.open)return;
-    e.stopPropagation();
-    disclosure.open=false;
-    disclosure.querySelector('summary').focus();
-   });
-   const links=[...nav.querySelectorAll('a, summary')];
+    if(key==='products')url.searchParams.set('vehicle',business?'Truck':'PKW');
+    return '<a class="aral-nav-link" data-aral-nav="'+key+'" href="'+url.href+'"'+(current===key?' aria-current="page"':'')+'>'+name+'</a>';
+   }).join('');
+   const links=[...nav.querySelectorAll('a')];
    links.forEach(a=>{
     a.addEventListener('keydown',e=>{
      let next=null;
@@ -271,33 +247,7 @@
   btn.addEventListener('click',()=>update(!document.body.classList.contains('aral-review-links-on')));
   update(new URLSearchParams(location.search).get('review')==='links');
  }
- function installContactAndMenu(){
-
-  for(const button of document.querySelectorAll('.home-menu-toggle,.nav-toggle,.mobile-toggle')){
-   button.classList.add('aral-menu-toggle');
-   button.innerHTML='<span class="aral-menu-label">Меню</span>';
-   const label=()=>button.setAttribute('aria-label',button.getAttribute('aria-expanded')==='true'?'Закрыть меню':'Открыть меню');
-   label();new MutationObserver(label).observe(button,{attributes:true,attributeFilter:['aria-expanded']});
-   const header=button.closest('header');
-   const nav=header.querySelector('.aral-jelly-menu');
-   if(button.hasAttribute('data-aral-menu-trigger')){
-    button.addEventListener('click',()=>{
-     const expanded=button.getAttribute('aria-expanded')!=='true';
-     button.setAttribute('aria-expanded',String(expanded));
-     nav?.classList.toggle('is-open',expanded);
-     if(expanded)button.focus({preventScroll:true});
-    });
-   }
-   const close=(restoreFocus=false)=>{
-    if(button.getAttribute('aria-expanded')!=='true')return;
-    button.setAttribute('aria-expanded','false');nav?.classList.remove('open','is-open');
-    if(restoreFocus)button.focus();
-   };
-   header.addEventListener('keydown',e=>{if(e.key==='Escape'){close(true);e.preventDefault()}});
-   nav?.addEventListener('click',e=>{if(e.target.closest('a'))close()});
-   document.addEventListener('click',e=>{if(!header.contains(e.target))close()});
-   matchMedia('(min-width:1201px)').addEventListener('change',e=>{if(e.matches)close()});
-  }
+ function installContactActions(){
   for(const b of document.querySelectorAll('[data-max-contact]')){
    const contact=document.getElementById(b.dataset.maxContact);
    if(!contact)return;
@@ -336,7 +286,7 @@
   installHeaderActions();
   installSkipLink();
 
-  installContactAndMenu();
+  installContactActions();
   hideCoolantPublicReferences();
   document.querySelector('.aral-contour-compare')?.remove();
   if(new URLSearchParams(location.search).get('review')==='links')makeRouteInspection();
